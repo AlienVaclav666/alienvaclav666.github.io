@@ -1,7 +1,7 @@
 {
-  "name": "MIDI Step Arpeggiator",
-  "short_name": "MIDI Arp",
-  "description": "Offline MIDI Step Arpeggiator and Converter with Presets",
+  "name": "MIDI Sequenced Arpeggiator",
+  "short_name": "MIDI SeqArp",
+  "description": "Offline MIDI Arpeggiator with rhythm sequencer, MIDI input/output, and audio output.",
   "start_url": "./midiSeqArp.html",
   "display": "standalone",
   "background_color": "#121212",

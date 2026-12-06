@@ -1,6 +1,8 @@
-const CACHE_NAME = 'midi-arp-v2';
+const CACHE_NAME = 'midi-arp-v37';
 const ASSETS = [
   './midiSeqArp.html',
+  './midiSeqArp.css',
+  './midiSeqArp.js',
   './manifest.json',
   './icon-512.png'
 ];
