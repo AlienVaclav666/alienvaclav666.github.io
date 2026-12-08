@@ -9,15 +9,18 @@
 <body>
     <header class="page-header">
         <h1>MIDI Sequenced Arpeggiator</h1>
-        <p>Select a MIDI input to use held notes, or leave it unselected to enter notes manually.</p>
     </header>
 
     <main>
         <div class="layout">
-            <section class="card connections-card" aria-labelledby="connections-title">
-                <h2 id="connections-title">Connections</h2>
-                <div id="status" class="status" role="status">Initializing Web MIDI API...</div>
+            <section class="card card--setup" aria-labelledby="setup-title">
+                <h2 id="setup-title" class="card-title">SETUP</h2>
+                <div class="status-control">
+                    <label class="option-label">Status</label>
+                    <div id="status" class="status" role="status"><span id="statusMessage">Initializing Web MIDI API...</span></div>
+                </div>
                 <div class="midi-connection-controls">
+                    <label class="option-label">MIDI devices</label>
                     <div class="midi-connection-control">
                         <select id="midiIn">
                             <option value="">MIDI input</option>
@@ -29,25 +32,21 @@
                         </select>
                     </div>
                 </div>
-                <div class="held-note">
-                    <span>Held input notes</span>
-                    <strong id="heldNote">No note held</strong>
+                <div class="midi-activity-panel">
+                    <label class="option-label">MIDI activity</label>
+                    <div id="log" class="log-box" aria-live="polite"></div>
                 </div>
-            </section>
-
-            <section class="card arpeggiator-card" aria-labelledby="settings-title">
-                <h2 id="settings-title">Arpeggiator</h2>
-                <div class="tempo-source-control">
-                    <label>Tempo source</label>
-                    <div id="tempoSourceControl" class="segmented-control" role="group" aria-label="Tempo source">
-                        <button id="manualSourceButton" class="selected" type="button" data-source="manual" aria-pressed="true">Manual</button>
-                        <button id="midiSourceButton" type="button" data-source="midi" aria-pressed="false">MIDI clock</button>
+                <div class="setup-controls grid grid--auto">
+                    <div>
+                        <label class="option-label">Tempo source</label>
+                        <div id="tempoSourceControl" class="segmented-control segmented-control--wide" role="group" aria-label="Tempo source">
+                            <button id="manualSourceButton" class="selected" type="button" data-source="manual" aria-pressed="true">Manual</button>
+                            <button id="midiSourceButton" type="button" data-source="midi" aria-pressed="false">MIDI clock</button>
+                        </div>
                     </div>
-                </div>
-                <div class="tempo-controls">
-                    <div class="control-row tempo-entry">
-                        <div class="tempo-input-control">
-                            <label for="tempo">Tempo (BPM)</label>
+                    <div class="grid grid--2 grid--start">
+                        <div>
+                            <label class="option-label">Tempo (BPM)</label>
                             <div class="number-entry" role="group" aria-label="Tempo controls">
                                 <input type="number" id="tempo" min="20" max="300" step="0.1" value="120">
                                 <button id="decreaseTempoButton" class="number-adjust-button" type="button" aria-label="Decrease tempo">-</button>
@@ -55,66 +54,122 @@
                             </div>
                         </div>
                         <div class="tap-tempo-control">
-                            <span class="tap-tempo-label">Tap Tempo</span>
+                            <label class="option-label">Tap tempo</label>
                             <button id="tapTempoButton" class="tap-tempo-button" type="button" aria-label="Tap Tempo" title="Tap Tempo">
                             </button>
                         </div>
                     </div>
-                </div>
-                <div class="control-row step-settings-controls">
-                    <div class="step-count-control">
-                        <label for="stepCount">Number of steps</label>
-                        <div class="number-entry" role="group" aria-label="Number of steps controls">
-                            <input type="number" id="stepCount" min="1" max="64" step="1" value="16">
-                            <button id="decreaseStepCountButton" class="number-adjust-button" type="button" aria-label="Decrease number of steps">-</button>
-                            <button id="increaseStepCountButton" class="number-adjust-button" type="button" aria-label="Increase number of steps">+</button>
+                    <div>
+                        <label class="option-label">Play mode</label>
+                        <select id="playMode">
+                            <option value="chord">Chord</option>
+                            <option value="ascend">Ascend</option>
+                            <option value="descend">Descend</option>
+                            <option value="random-mono1">Mono Sequence</option>
+                            <option value="random-mono3">Random Mono</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="option-label">Metronome</label>
+                        <div id="metronomeControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Metronome">
+                            <button type="button" data-metronome-mode="count-in" aria-pressed="false">Count in</button>
+                            <button class="selected" type="button" data-metronome-mode="count-rec" aria-pressed="true">Count + rec</button>
+                            <button type="button" data-metronome-mode="count-rec-play" aria-pressed="false">Rec + play</button>
                         </div>
                     </div>
-                    <div class="step-length-control">
-                        <label>Step length</label>
-                        <div id="stepLengthControl" class="segmented-control" role="group" aria-label="Step length">
-                            <button id="stepEighth" type="button" data-step-beats="0.5" aria-pressed="false">1/8</button>
-                            <button id="stepSixteenth" class="selected" type="button" data-step-beats="0.25" aria-pressed="true">1/16</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="control-row arpeggiator-options">
-                    <button id="triplets" class="toggle-button" type="button" aria-pressed="false">Triplets</button>
-                    <button id="resetOnNewNote" class="toggle-button" type="button" aria-pressed="true">Key Sync</button>
-                </div>
-                <div class="play-mode-control">
-                    <label for="polyphonyMode">Play mode</label>
-                    <select id="polyphonyMode">
-                        <option value="chord">Chord</option>
-                        <option value="ascend">Ascend</option>
-                        <option value="descend">Descend</option>
-                        <option value="random-mono1">Mono Sequence</option>
-                        <option value="random-mono3">Random Mono</option>
-                    </select>
                 </div>
             </section>
-        </div>
 
-        <section class="card sequence-card" aria-labelledby="sequence-title">
-            <h2 id="sequence-title">Sequence</h2>
-            <section class="rhythm-section" aria-labelledby="rhythm-title">
-                <h3 id="rhythm-title" class="sequence-section-title">Rhythm</h3>
-                <div class="rhythm-controls">
-                    <button id="recordButton" class="record-button" type="button" aria-pressed="false">Record</button>
-                    <button id="clearSequenceButton" type="button">Clear</button>
-                    <button id="groupSteps" class="toggle-button" type="button" aria-pressed="true">Group</button>
+            <section class="card card--mode" aria-label="Arpeggiator mode">
+                <h2 id="mode-title" class="card-title">SEQUENCED ARPEGIATOR</h2>
+                <div class="mode-tabs" role="tablist" aria-label="Arpeggiator mode">
+                    <button id="freehand-tab" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="freehand-panel" tabindex="0">FREEHAND</button>
+                    <button id="advanced-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="advanced-panel" tabindex="-1">ADVANCED</button>
                 </div>
-            </section>
-            <div id="sequenceGrid" class="sequence-grid" aria-label="Sequence steps"></div>
-            <div class="sequence-shift-controls" role="group" aria-label="Shift sequence">
-                <button id="moveStepsLeftButton" type="button" aria-label="Shift steps left" title="Shift active steps one step left; steps wrap around">&lt;&lt;</button>
-                <button id="moveStepsRightButton" type="button" aria-label="Shift steps right" title="Shift active steps one step right; steps wrap around">&gt;&gt;</button>
-            </div>
-            <div class="sequence-footer-controls">
+                <section id="advanced-panel" class="mode-panel advanced-panel combined-card" role="tabpanel" aria-labelledby="advanced-tab" tabindex="0" hidden>
+                    <section class="grid grid--auto" aria-labelledby="settings-title">
+                        <h2 id="settings-title" class="grid__full">Arpeggiator</h2>
+                        <div class="grid grid--2 grid--start">
+                            <div>
+                                <label class="option-label">Number of steps</label>
+                                <div class="number-entry" role="group" aria-label="Number of steps controls">
+                                    <input type="number" id="stepCount" min="1" max="64" step="1" value="16">
+                                    <button id="decreaseStepCountButton" class="number-adjust-button" type="button" aria-label="Decrease number of steps">-</button>
+                                    <button id="increaseStepCountButton" class="number-adjust-button" type="button" aria-label="Increase number of steps">+</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="option-label">Step length</label>
+                                <div id="stepLengthControl" class="segmented-control segmented-control--wide" role="group" aria-label="Step length">
+                                    <button id="stepEighth" type="button" data-step-beats="0.5" aria-pressed="false">1/8</button>
+                                    <button id="stepSixteenth" class="selected" type="button" data-step-beats="0.25" aria-pressed="true">1/16</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid--2 grid--end">
+                            <div class="arpeggiator-option">
+                                <label class="option-label">Feel</label>
+                                <button id="triplets" class="toggle-button" type="button" aria-pressed="false">Triplets</button>
+                            </div>
+                            <div class="arpeggiator-option">
+                                <label class="option-label">Reset</label>
+                                <button id="resetOnNewNote" class="toggle-button" type="button" aria-pressed="true">Key Sync</button>
+                            </div>
+                        </div>
+                    </section>
+                    <hr>
+                    <section class="sequence-card" aria-labelledby="sequence-title">
+                        <h2 id="sequence-title">Sequence</h2>
+                        <section class="rhythm-section" aria-labelledby="rhythm-title">
+                            <h3 id="rhythm-title" class="sequence-section-title">Rhythm</h3>
+                            <div class="rhythm-controls">
+                                <button id="recordButton" class="record-button" type="button" aria-pressed="false">Record</button>
+                                <button id="clearSequenceButton" type="button">Clear</button>
+                                <button id="groupSteps" class="toggle-button" type="button" aria-pressed="true">Group</button>
+                            </div>
+                            </section>
+                        <div id="sequenceGrid" class="sequence-grid" aria-label="Sequence steps"></div>
+                        <div class="sequence-shift-controls" role="group" aria-label="Shift sequence">
+                            <button id="moveStepsLeftButton" type="button" aria-label="Shift steps left" title="Shift active steps one step left; steps wrap around">&lt;&lt;</button>
+                            <button id="moveStepsRightButton" type="button" aria-label="Shift steps right" title="Shift active steps one step right; steps wrap around">&gt;&gt;</button>
+                        </div>
+                    </section>
+                </section>
+                <section id="freehand-panel" class="mode-panel freehand-panel" role="tabpanel" aria-labelledby="freehand-tab" tabindex="0">
+                    <section class="sequence-card" aria-labelledby="freehand-settings-title">
+                        <h2 id="freehand-settings-title">Arpeggiator</h2>
+                        <div class="grid grid--3 grid--end">
+                            <div class="arpeggiator-option">
+                                <label class="option-label">Sequence</label>
+                                <button id="freehandRecordButton" class="record-button" type="button" aria-pressed="false">Record</button>
+                            </div>
+                            <div class="arpeggiator-option">
+                                <label class="option-label"></label>
+                                <button id="freehandClearSequenceButton" type="button" disabled>Clear</button>
+                            </div>
+                            <div class="arpeggiator-option">
+                                <label class="option-label">Reset</label>
+                                <button id="freehandResetOnNewNote" class="toggle-button" type="button" aria-pressed="true">Key Sync</button>
+                            </div>
+                        </div>
+                        <br>
+                        <p id="freehandRecordStatus" class="freehand-record-status" role="status">Press R or Record to arm, then use Space or a MIDI note to add events.</p>
+                        <br>
+                        <div id="freehandTimeline" class="freehand-timeline" role="img" aria-label="No freehand events recorded">
+                            <div class="freehand-timeline-track">
+                                <div id="freehandTimelineMarkers" class="freehand-timeline-markers" aria-hidden="true"></div>
+                            </div>
+                            <div class="freehand-timeline-scale">
+                                <span>Start · 0 s</span>
+                                <span>Finish · <span id="freehandTimelineDuration">0.00 s</span></span>
+                            </div>
+                        </div>
+                    </section>
+                </section>
                 <section class="test-section" aria-labelledby="test-title">
                     <h3 id="test-title" class="sequence-section-title">Test</h3>
                     <div class="test-controls">
-                        <button id="testPlaybackButton" class="test-playback-button" type="button" aria-label="Play" title="Audition the sequence through browser audio.">Play</button>
+                        <button id="testPlaybackButton" class="test-playback-button" type="button" title="Audition the active sequence through browser audio.">Play</button>
                         <div id="midiNotesPanel" class="notes-source-panel midi-notes-panel" hidden>
                             <p id="selectedMidiDevice" role="status"></p>
                             <input id="midiNotesDisplay" type="text" readonly placeholder="Most recent MIDI notes" aria-label="Most recent notes from the selected MIDI input">
@@ -126,16 +181,16 @@
                     <p id="transportState" class="sync-status" role="status">Waiting for a held note</p>
                     <p id="manualNotesFeedback" class="notes-feedback" role="status" hidden></p>
                 </section>
-            </div>
-        </section>
+            </section>
+        </div>
 
-        <details class="card standalone-card instructions-card">
-            <summary class="instructions-toggle">Instructions</summary>
+        <details class="card card--standalone instructions-card">
+            <summary class="instructions-toggle"><h2 class="card-title">INSTRUCTIONS</h2></summary>
             <div class="instructions-content">
                 <section class="instructions-group">
-                    <h3>Connections and notes</h3>
+                    <h3>MIDI and notes</h3>
                     <ul>
-                        <li>Select a MIDI input to use held keys as notes. Held input notes shows pressed keys, and releasing a key removes that note. A matching MIDI output is selected automatically when available; choose a MIDI output to send notes to another device.</li>
+                        <li>Select a MIDI input to use held keys as notes; releasing a key removes that note. A matching MIDI output is selected automatically when available; choose a MIDI output to send notes to another device.</li>
                         <li>With no MIDI input selected, enter up to eight notes such as C4 or G#5, separated by commas or spaces. Invalid notes are reported below the input.</li>
                     </ul>
                 </section>
@@ -144,7 +199,7 @@
                     <ul>
                         <li>Choose Manual as the Tempo source to set BPM (20–300) with the field or -/+ buttons, or tap the Tap Tempo button at least twice. MIDI clock follows clock signals from the selected MIDI input.</li>
                         <li>Set Number of steps from 1 to 64 with the field or -/+ buttons, and choose a Step length of 1/8 or 1/16. Triplets enables triplet timing; with Group on, steps are displayed in groups of three instead of four.</li>
-                        <li>Key Sync restarts the pattern when a new MIDI note is pressed.</li>
+                        <li>Key Sync restarts the pattern on a new MIDI note; in Freehand, it restarts the Test sequence.</li>
                         <li>Play modes: Chord plays all notes on each active step; Ascend and Descend cycle through notes by pitch; Mono Sequence shuffles notes and uses one per sequence pass; Random Mono chooses a note randomly on each active step.</li>
                     </ul>
                 </section>
@@ -154,17 +209,21 @@
                         <li>Click a step to toggle it between active and rest. Clear turns all steps off. Group toggles visual groups of four steps, or three with Triplets enabled.</li>
                         <li>&lt;&lt; and &gt;&gt; shift the pattern by one step, wrapping at either end.</li>
                         <li>Play starts or stops an audition through browser audio. With no MIDI input selected, it uses the entered notes and Play mode; with a MIDI input selected, it plays a C4 test tone.</li>
-                        <li>Record plays a four-beat C4 count-in and downbeat cue through browser audio, then records one sequence pass. In MIDI clock mode, recording waits for incoming clock. Press Space or play a MIDI note to activate the current step. When the pass finishes, the recorded sequence plays once; press Record again to stop early.</li>
+                        <li>Record plays a four-beat metronome count-in and downbeat cue through browser audio, then records one sequence pass. Metronome selects clicks during count-in only, count-in and recording, or count-in, recording, and playback. In MIDI clock mode, recording waits for incoming clock. Press Space or play a MIDI note to activate the current step. When the pass finishes, the recorded sequence plays once; press Record again to stop early.</li>
                     </ul>
                 </section>
-                <p class="instructions-note">MIDI Activity shows connection and note events. The transport status below the sequence reports playback and clock state.</p>
+                <section class="instructions-group">
+                    <h3>Freehand</h3>
+                    <ul>
+                        <li>Press R or Record to arm, then press Space or play a MIDI note to record an event. Press R or Stop to finish; the timeline trims to the first and last events.</li>
+                        <li>Play mode and Metronome are shared by both modes. Test operates on the active mode's sequence: it auditions the advanced sequence or recorded freehand rhythm once, using the selected manual notes or a C4 test tone when a MIDI input is selected. Clear sequence removes the freehand recording.</li>
+                        <li>Count + rec enables clicks while recording; Rec + play also enables them during Test sequence. Count in does not add a separate count-in to Freehand recording.</li>
+                    </ul>
+                </section>
+                <p class="instructions-note">MIDI Activity shows MIDI connection and note events. The transport status below the sequence reports playback and clock state.</p>
             </div>
         </details>
 
-        <section class="card standalone-card" aria-labelledby="log-title">
-            <h2 id="log-title">MIDI Activity</h2>
-            <div id="log" class="log-box" aria-live="polite"></div>
-        </section>
     </main>
 
     <script src="midiSeqArp.js"></script>
