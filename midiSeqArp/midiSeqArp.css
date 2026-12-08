@@ -20,12 +20,11 @@
             --color-danger: #f44336;
             --color-mode-advanced: #557385;
             --color-mode-freehand: #687d68;
-            --control-height: 42px;
+            --control-height: 35px;
             --control-row-gap: 24px;
             --control-group-gap: 16px;
             --label-control-gap: 4px;
             --segmented-button-padding-inline: 8px;
-            --segmented-button-font-size: inherit;
         }
 
         * { box-sizing: border-box; }
@@ -91,6 +90,7 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
             align-items: start;
             gap: 12px var(--control-group-gap);
+            margin-bottom: var(--control-group-gap);
         }
 
         .card--setup > h2,
@@ -99,13 +99,14 @@
         .card--setup > .status-control {
             grid-column: 1;
             grid-row: 2;
-            align-items: start;
+            margin-bottom: var(--control-group-gap);
         }
 
         .card--setup > .midi-connection-controls {
             grid-column: 1;
             grid-row: 3;
             gap: 0px;
+            margin-bottom: var(--control-group-gap);
         }
 
         .midi-activity-panel {
@@ -329,8 +330,8 @@
 
         .segmented-control button {
             flex: 1 1 0;
-            height: 34px;
-            min-height: 34px;
+            height: 30px;
+            min-height: 30px;
             min-width: 0;
             padding: 6px 8px;
             border-color: var(--color-transparent);
@@ -659,12 +660,24 @@
                 grid-row: auto;
             }
             .setup-controls { grid-template-columns: minmax(0, 1fr); }
+            .advanced-settings-controls { grid-template-columns: minmax(0, 1fr); }
             .sequence-grid { gap: 12px 8px; }
             .step-group { gap: 2px; }
             #stepLengthControl button {
                 padding-right: 6px;
                 padding-left: 6px;
             }
+        }
+
+        @media (min-width: 561px) {
+            .midi-activity-panel {
+                display: flex;
+                flex-direction: column;
+                align-self: stretch;
+                margin-bottom: var(--control-group-gap);
+            }
+
+            .midi-activity-panel .log-box { flex: 1; }
         }
 
         @media (min-width: 900px) {
