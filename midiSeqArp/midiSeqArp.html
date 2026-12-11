@@ -10,32 +10,38 @@
     <header class="page-header">
         <h1>MIDI Sequenced Arpeggiator</h1>
     </header>
-
     <main>
         <div class="layout">
-            <section class="card card--setup" aria-labelledby="setup-title">
-                <h2 id="setup-title" class="card-title">SETUP</h2>
-                <div class="status-control">
-                    <label class="option-label">Status</label>
-                    <div id="status" class="status" role="status"><span id="statusMessage">Initializing Web MIDI API...</span></div>
-                </div>
-                <div class="midi-connection-controls">
-                    <label class="option-label">MIDI devices</label>
-                    <div class="midi-connection-control">
-                        <select id="midiIn">
-                            <option value="">MIDI input</option>
-                        </select>
+            <section class="card" aria-labelledby="setup-title">
+                <div section class="card--setup" aria-labelledby="setup-title">
+                    <h2 id="setup-title" class="card-title">SETUP</h2>
+                    <div class="status-control">
+                        <label class="option-label">Status</label>
+                        <div id="status" class="status" role="status"><span id="statusMessage">Initializing Web MIDI API...</span></div>
                     </div>
-                    <div class="midi-connection-control">
-                        <select id="midiOut">
-                            <option value="">MIDI output</option>
-                        </select>
+                    <div class="midi-connection-controls">
+                        <label class="option-label">MIDI devices</label>
+                        <div class="midi-connection-control">
+                            <select id="midiIn">
+                                <option value="">MIDI input</option>
+                            </select>
+                        </div>
+                        <div class="midi-connection-control">
+                            <select id="midiOut">
+                                <option value="">MIDI output</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="midi-activity-panel">
+                        <label class="option-label">MIDI activity</label>
+                        <div id="log" class="log-box" aria-live="polite"></div>
                     </div>
                 </div>
-                <div class="midi-activity-panel">
-                    <label class="option-label">MIDI activity</label>
-                    <div id="log" class="log-box" aria-live="polite"></div>
-                </div>
+            </section>
+
+            <section class="card card--mode" aria-label="Arpeggiator mode">
+                <h2 id="mode-title" class="card-title">SEQUENCED ARPEGIATOR</h2>
+                
                 <div class="setup-controls grid grid--auto">
                     <div>
                         <label class="option-label">Tempo source</label>
@@ -78,17 +84,44 @@
                         </div>
                     </div>
                 </div>
-            </section>
-
-            <section class="card card--mode" aria-label="Arpeggiator mode">
-                <h2 id="mode-title" class="card-title">SEQUENCED ARPEGIATOR</h2>
+<hr><br>
                 <div class="mode-tabs" role="tablist" aria-label="Arpeggiator mode">
                     <button id="freehand-tab" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="freehand-panel" tabindex="0">FREEHAND</button>
                     <button id="advanced-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="advanced-panel" tabindex="-1">ADVANCED</button>
                 </div>
+                
+                <section id="freehand-panel" class="mode-panel freehand-panel" role="tabpanel" aria-labelledby="freehand-tab" tabindex="0">
+                    <section class="sequence-card" aria-labelledby="freehand-settings-title">
+                        <div class="grid grid--3 grid--end">
+                            <div class="arpeggiator-option">
+                                <label class="option-label">Sequence</label>
+                                <button id="freehandRecordButton" class="record-button" type="button" aria-pressed="false">Record</button>
+                            </div>
+                            <div class="arpeggiator-option">
+                                <label class="option-label"></label>
+                                <button id="freehandClearSequenceButton" type="button" disabled>Clear</button>
+                            </div>
+                            <div class="arpeggiator-option">
+                                <label class="option-label">Reset</label>
+                                <button id="freehandResetOnNewNote" class="toggle-button" type="button" aria-pressed="true">Key Sync</button>
+                            </div>
+                        </div>
+                        <br>
+                        <p id="freehandRecordStatus" class="freehand-record-status" role="status">Press R or Record to arm, then use Space or a MIDI note to add events.</p>
+                        <br>
+                        <div id="freehandTimeline" class="freehand-timeline" role="img" aria-label="No freehand events recorded">
+                            <div class="freehand-timeline-track">
+                                <div id="freehandTimelineMarkers" class="freehand-timeline-markers" aria-hidden="true"></div>
+                            </div>
+                            <div class="freehand-timeline-scale">
+                                <span>Start · 0 s</span>
+                                <span>Finish · <span id="freehandTimelineDuration">0.00 s</span></span>
+                            </div>
+                        </div>
+                    </section>
+                </section>
                 <section id="advanced-panel" class="mode-panel advanced-panel combined-card" role="tabpanel" aria-labelledby="advanced-tab" tabindex="0" hidden>
                     <section class="grid grid--2 advanced-settings-controls" aria-labelledby="settings-title">
-                        <h2 id="settings-title" class="grid__full">Arpeggiator</h2>
                         <div class="grid grid--2 grid--start">
                             <div>
                                 <label class="option-label">Number of steps</label>
@@ -119,7 +152,6 @@
                     </section>
                     <hr>
                     <section class="sequence-card" aria-labelledby="sequence-title">
-                        <h2 id="sequence-title">Sequence</h2>
                         <section class="rhythm-section" aria-labelledby="rhythm-title">
                             <h3 id="rhythm-title" class="sequence-section-title">Rhythm</h3>
                             <div class="rhythm-controls">
@@ -127,42 +159,11 @@
                                 <button id="clearSequenceButton" type="button">Clear</button>
                                 <button id="groupSteps" class="toggle-button" type="button" aria-pressed="true">Group</button>
                             </div>
-                            </section>
+                        </section>
                         <div id="sequenceGrid" class="sequence-grid" aria-label="Sequence steps"></div>
                         <div class="sequence-shift-controls" role="group" aria-label="Shift sequence">
                             <button id="moveStepsLeftButton" type="button" aria-label="Shift steps left" title="Shift active steps one step left; steps wrap around">&lt;&lt;</button>
                             <button id="moveStepsRightButton" type="button" aria-label="Shift steps right" title="Shift active steps one step right; steps wrap around">&gt;&gt;</button>
-                        </div>
-                    </section>
-                </section>
-                <section id="freehand-panel" class="mode-panel freehand-panel" role="tabpanel" aria-labelledby="freehand-tab" tabindex="0">
-                    <section class="sequence-card" aria-labelledby="freehand-settings-title">
-                        <h2 id="freehand-settings-title">Arpeggiator</h2>
-                        <div class="grid grid--3 grid--end">
-                            <div class="arpeggiator-option">
-                                <label class="option-label">Sequence</label>
-                                <button id="freehandRecordButton" class="record-button" type="button" aria-pressed="false">Record</button>
-                            </div>
-                            <div class="arpeggiator-option">
-                                <label class="option-label"></label>
-                                <button id="freehandClearSequenceButton" type="button" disabled>Clear</button>
-                            </div>
-                            <div class="arpeggiator-option">
-                                <label class="option-label">Reset</label>
-                                <button id="freehandResetOnNewNote" class="toggle-button" type="button" aria-pressed="true">Key Sync</button>
-                            </div>
-                        </div>
-                        <br>
-                        <p id="freehandRecordStatus" class="freehand-record-status" role="status">Press R or Record to arm, then use Space or a MIDI note to add events.</p>
-                        <br>
-                        <div id="freehandTimeline" class="freehand-timeline" role="img" aria-label="No freehand events recorded">
-                            <div class="freehand-timeline-track">
-                                <div id="freehandTimelineMarkers" class="freehand-timeline-markers" aria-hidden="true"></div>
-                            </div>
-                            <div class="freehand-timeline-scale">
-                                <span>Start · 0 s</span>
-                                <span>Finish · <span id="freehandTimelineDuration">0.00 s</span></span>
-                            </div>
                         </div>
                     </section>
                 </section>
