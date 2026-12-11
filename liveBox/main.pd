@@ -1,0 +1,17 @@
+Pd 0.57-0 on Windows NT amd64
+--------------------------------------------------------------------------------
+pdfontloader loaded DejaVuSansMono.ttf
+pdfontloader loaded DejaVuSansMono-Bold.ttf
+pdfontloader loaded DejaVuSansMono-Oblique.ttf
+pdfontloader loaded DejaVuSansMono-BoldOblique.ttf
+------------------ done with main ----------------------
+connection from 'pd' to 'pd-gui' on 127.0.0.1:50328
+Tk 8.6.10
+detected font: DejaVu Sans Mono
+using font: DejaVu Sans Mono bold
+Loading plugin: C:/Program Files/Pd/tcl/pd_deken.tcl
+[deken] Platform detected: Windows-amd64-float32
+Loading plugin: C:/Program Files/Pd/tcl/pd_docsdir.tcl
+Pd documents directory: C:/Users/Lenovo/Documents/Pd
+[deken] Platform re-detected: Windows-amd64-float32
+the Pd window filtered 16 lines
