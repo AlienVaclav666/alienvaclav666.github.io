@@ -33,7 +33,7 @@
             margin: 20px;
             background: var(--color-background-page);
             color: var(--color-text-primary);
-            font-family: Arial, sans-serif;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
         }
 
         h1, h2, h3 { color: var(--color-text-strong); margin-top: 0; }
@@ -151,8 +151,12 @@
         }
 
         button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             min-height: var(--control-height);
-            padding: 9px 16px;
+            padding: 0 16px;
+            line-height: 1.2;
             background: var(--color-background-control);
             cursor: pointer;
         }
@@ -220,7 +224,7 @@
         .number-adjust-button {
             width: 100%;
             min-width: 0;
-            padding: 6px;
+            padding: 0 6px;
         }
 
         /* ===== Setup card, MIDI connection, and activity log ===== */
@@ -242,13 +246,13 @@
 
         .card--setup > .status-control {
             grid-column: 1;
-            grid-row: 2;
+            grid-row: 1;
             margin-bottom: var(--control-group-gap);
         }
 
         .card--setup > .midi-connection-controls {
             grid-column: 1;
-            grid-row: 3;
+            grid-row: 2;
             gap: 0px;
             margin-bottom: var(--control-group-gap);
         }
@@ -273,7 +277,7 @@
 
         .midi-activity-panel {
             grid-column: 2;
-            grid-row: 2 / span 2;
+            grid-row: 1 / span 2;
             min-width: 0;
         }
 
@@ -491,12 +495,34 @@
             font-size: 0.9em;
         }
 
-        .freehand-timeline { min-width: 0; }
+        .freehand-timeline-row {
+            display: flex;
+            align-items: end;
+            gap: var(--control-group-gap);
+        }
+
+        .freehand-timeline {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
 
         .freehand-timeline-track {
             position: relative;
-            height: 36px;
-            margin: 20px 0px;
+            height: var(--control-height);
+            margin: 0 0 10px;
+        }
+
+        .freehand-step-controls {
+            display: grid;
+            flex: 0 0 auto;
+            grid-template-columns: var(--control-height);
+            gap: 4px;
+        }
+
+        .sequence-card .freehand-step-controls > button {
+            height: 30px;
+            min-height: 30px;
+            padding: 0;
         }
 
         .freehand-timeline-track::before {
@@ -525,6 +551,31 @@
             transform: translate(-50%, -50%);
         }
 
+        .freehand-timeline-marker::after {
+            position: absolute;
+            inset: -8px -7px;
+            content: "";
+        }
+
+        .freehand-timeline.is-editable .freehand-timeline-marker {
+            cursor: grab;
+            touch-action: none;
+        }
+
+        .freehand-timeline.is-editable .freehand-timeline-marker:hover,
+        .freehand-timeline.is-editable .freehand-timeline-marker:focus-visible {
+            border-color: var(--color-accent);
+            background: var(--color-text-strong);
+            outline: none;
+        }
+
+        .freehand-timeline.is-editable .freehand-timeline-marker.is-dragging {
+            z-index: 2;
+            cursor: grabbing;
+            border-color: var(--color-text-strong);
+            background: var(--color-accent);
+        }
+
         .freehand-timeline-scale {
             display: flex;
             justify-content: space-between;
@@ -537,7 +588,7 @@
 
         .sequence-card button:not(.pattern-step) {
             height: var(--control-height);
-            padding: 9px 6px;
+            padding: 0 6px;
         }
 
         .sequence-section-title {
@@ -609,8 +660,8 @@
             white-space: nowrap;
         }
 
-        /* ===== Instructions ===== */
-        .instructions-toggle {
+        /* ===== Collapsible cards & instructions ===== */
+        .card-toggle {
             position: relative;
             display: flex;
             align-items: center;
@@ -624,9 +675,9 @@
             list-style: none;
         }
 
-        .instructions-toggle > .card-title { margin: 0; }
-        .instructions-toggle::-webkit-details-marker { display: none; }
-        .instructions-toggle::after {
+        .card-toggle > .card-title { margin: 0; }
+        .card-toggle::-webkit-details-marker { display: none; }
+        .card-toggle::after {
             position: absolute;
             right: 0;
             color: var(--color-text-muted);
@@ -634,8 +685,23 @@
             content: "...";
         }
 
-        .instructions-card[open] > .instructions-toggle { margin-bottom: 16px; }
-        .instructions-card[open] > .instructions-toggle::after { content: ""; }
+        .card-toggle-meta {
+            position: absolute;
+            left: 0;
+            max-width: 36%;
+            overflow: hidden;
+            color: var(--color-text-muted);
+            font-size: 0.78rem;
+            font-weight: normal;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .card-toggle-meta.connected { color: var(--color-success); }
+        details[open] > .card-toggle > .card-toggle-meta { display: none; }
+        .setup-card[open] > .card-toggle { margin-bottom: var(--control-row-gap); }
+        .instructions-card[open] > .card-toggle { margin-bottom: 16px; }
+        details[open] > .card-toggle::after { content: "–"; font-size: 1rem; opacity: 0.55; }
 
         .instructions-content {
             color: var(--color-text-muted);
@@ -730,13 +796,26 @@
             .card {
                 max-width: 1080px;
                 padding: 28px 32px;
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            }
+
+            select, input, button, .mode-tab {
+                transition: filter 120ms ease, border-color 120ms ease, background-color 120ms ease;
+            }
+
+            #tempo,
+            #stepCount,
+            .pattern-step,
+            .freehand-timeline-scale {
+                font-variant-numeric: tabular-nums;
             }
 
             .card--standalone { margin-top: 24px; }
-            .card--setup { gap: 16px var(--control-group-gap); }
+            .card--setup { gap: 16px var(--control-group-gap); margin-bottom: 0; }
             .card-title { margin-bottom: 28px; }
 
-            .midi-connection-controls { gap: 0; }
+            .midi-connection-controls { gap: 0; margin-bottom: 0; }
             .midi-connection-controls > .option-label { margin-bottom: var(--label-control-gap); }
             .midi-connection-control select { margin-top: 0; }
             .midi-connection-control + .midi-connection-control { margin-top: 14px; }
@@ -747,11 +826,30 @@
                 color: #c2c2c2;
             }
 
-            .card--mode hr { margin: 44px 32px; }
+            .card--mode hr { margin: 40px 32px; }
             .card--mode hr + br { display: none; }
 
-            .mode-panel { padding: 24px; }
+            .mode-panel {
+                padding: 24px;
+                border-top-width: 2px;
+                background: rgba(0, 0, 0, 0.22);
+            }
+
+            .freehand-timeline-track {
+                border: 1px solid rgba(255, 255, 255, 0.06);
+                border-radius: 6px;
+                background: rgba(0, 0, 0, 0.25);
+                background-image: linear-gradient(
+                    90deg,
+                    transparent 24.9%, rgba(255, 255, 255, 0.06) 25%, transparent 25.1%,
+                    transparent 49.9%, rgba(255, 255, 255, 0.09) 50%, transparent 50.1%,
+                    transparent 74.9%, rgba(255, 255, 255, 0.06) 75%, transparent 75.1%
+                );
+            }
+
             .test-controls { gap: 16px; }
+            .test-controls > .test-playback-button { flex: 0 0 220px; }
+            .test-controls > .notes-source-panel { flex: 1 1 auto; }
 
             .pattern-step {
                 font-size: clamp(0.85rem, 0.95vw, 1.05rem);
@@ -770,6 +868,14 @@
             .instructions-note { grid-column: 1 / -1; margin-top: 4px; }
         }
 
+        @media (min-width: 1080px) {
+            .setup-controls {
+                grid-template-columns: 1.2fr 1.35fr 0.9fr 1.35fr;
+                gap: 20px;
+            }
+            .setup-controls > .grid--2 { gap: 12px; }
+        }
+
         @media (min-width: 1200px) {
             :root {
                 --control-row-gap: 32px;
@@ -784,6 +890,6 @@
             .layout { gap: 28px; margin-bottom: 28px; }
             .card { max-width: 1120px; padding: 32px 36px; }
             .card--standalone { margin-top: 28px; }
-            .card--mode hr { margin: 52px 40px; }
+            .card--mode hr { margin: 44px 40px; }
             .mode-panel { padding: 28px; }
         }
