@@ -1,0 +1,122 @@
+/* ===== Theme & Tokens ===== */
+:root {
+    color-scheme: dark;
+    --color-bg-page: #121212;
+    --color-bg-card: #1e1e1e;
+    --color-bg-control: #333;
+    --color-text-primary: #e0e0e0;
+    --color-text-strong: #fff;
+    --color-text-muted: #aaa;
+    --color-border: #555;
+    --color-shadow: rgba(0, 0, 0, 0.3);
+
+    --color-accent: #2196f3;
+    --color-accent-strong: #0d47a1;
+    --color-success: #4caf50;
+    --color-warning: #ff9800;
+    --color-danger: #f44336;
+
+    --control-height: 35px;
+    --gap-sm: 8px;
+    --gap-md: 16px;
+    --gap-lg: 24px;
+    --radius: 8px;
+    --radius-sm: 4px;
+}
+
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+
+body {
+    margin: 20px;
+    background: var(--color-bg-page);
+    color: var(--color-text-primary);
+    font-family: Arial, sans-serif;
+}
+
+h1, h2, h3 { color: var(--color-text-strong); margin-top: 0; }
+h2 { font-size: 1.15rem; }
+p { color: var(--color-text-muted); line-height: 1.5; }
+
+hr {
+    border: none;
+    border-top: 1px solid var(--color-border);
+    margin: var(--gap-lg) 0;
+}
+
+/* ===== Layout & Cards ===== */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-md);
+    margin-bottom: var(--gap-md);
+}
+
+.card {
+    width: 100%;
+    max-width: 1000px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: var(--gap-lg);
+    background: var(--color-bg-card);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 6px var(--color-shadow);
+}
+
+.card-title {
+    margin: 0 0 var(--gap-lg);
+    font-size: 1.25rem;
+    letter-spacing: 0.12em;
+    text-align: center;
+}
+
+/* ===== Grid Utilities ===== */
+.grid { display: grid; gap: var(--gap-md); }
+.grid > * { min-width: 0; }
+.grid__full { grid-column: 1 / -1; }
+
+.grid--auto {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    align-items: end;
+    gap: var(--gap-lg) var(--gap-md);
+}
+
+.grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ===== Reusable UI Controls ===== */
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+label {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}
+
+button,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select {
+    height: var(--control-height);
+    padding: 0 12px;
+    background: var(--color-bg-control);
+    color: var(--color-text-strong);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+}
+
+button {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+button:hover { filter: brightness(1.15); }
+button:active { filter: brightness(0.95); }
+
+.btn--primary { background: var(--color-accent); border-color: var(--color-accent); }
+.btn--success { background: var(--color-success); border-color: var(--color-success); }
+.btn--warning { background: var(--color-warning); border-color: var(--color-warning); color: #121212; }
+.btn--danger  { background: var(--color-danger); border-color: var(--color-danger); }
