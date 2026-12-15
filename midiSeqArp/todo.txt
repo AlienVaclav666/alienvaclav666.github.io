@@ -1,0 +1,3 @@
+1. responsive: font, gaps and control height
+2. metronome: separate buttons for independent options switching
+3. freehand sequencer: fourth button next to Record to tap the rhythm on touchscreens or with mouse buttons
