@@ -1,7 +1,8 @@
         /* ===== Theme and base ===== */
         :root {
             color-scheme: dark;
-            --color-background-page: #121212;
+            --color-black: hsl(0, 0%, 0%);
+            --color-background-page: hsl(210, 30%, 30%);
             --color-background-card: #1e1e1e;
             --color-background-control: #333;
             --color-text-primary: #e0e0e0;
@@ -11,16 +12,16 @@
             --color-border: #555;
             --color-shadow: rgba(0, 0, 0, 0.3);
             --color-transparent: transparent;
-            --color-accent: #2196f3;
-            --color-accent-strong: #0d47a1;
-            --color-success: #4caf50;
-            --color-background-success: #2e7d32;
+            --color-accent: #1662a0;
+            --color-accent-strong: #08306b;
+            --color-success: #3e8f41;
+            --color-background-success: #1f5422;
             --color-warning: #ff9800;
             --color-background-warning: #ef6c00;
             --color-danger: #f44336;
-            --color-mode-advanced: #557385;
+            --color-mode-advanced: #87664a;
             --color-mode-freehand: #687d68;
-            --control-height: 35px;
+            --control-height: 36px;
             --control-row-gap: 24px;
             --control-group-gap: 16px;
             --label-control-gap: 4px;
@@ -30,8 +31,7 @@
         * { box-sizing: border-box; }
 
         body {
-            margin: 20px;
-            background: var(--color-background-page);
+            background-color: hsl(210, 30%, clamp(1%, calc(100% * (30vw /1900px)), 100%));
             color: var(--color-text-primary);
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
         }
@@ -43,7 +43,7 @@
 
         hr {
             border: none;
-            border-top: 1px solid var(--color-border);
+            border-top: 1px solid color-mix(in srgb, var(--mode-accent) 8%, var(--color-background-card));
             margin: 40px 20px 20px 40px;
         }
 
@@ -62,9 +62,9 @@
             width: 100%;
             max-width: 1000px;
             min-width: 0;
-            margin: 0 auto;
+            margin: 0px auto;
             padding: 24px;
-            background: var(--color-background-card);
+            background-color: hsl(0, 0%, clamp(1%, calc(100% * (50vw /1900px)), 15%));
             border-radius: 8px;
             box-shadow: 0 4px 6px var(--color-shadow);
         }
@@ -136,7 +136,7 @@
             padding-bottom: 0;
         }
 
-        input:not([type="checkbox"]), textarea { background: var(--color-background-page); }
+        input:not([type="checkbox"]), textarea { background: var(--color-black); }
         select:disabled, input:disabled, textarea:disabled { opacity: 0.6; }
 
         input[type="number"] {
@@ -286,7 +286,7 @@
             padding: 12px;
             overflow-y: auto;
             border-radius: 5px;
-            background: var(--color-background-page);
+            background: var(--color-black);
             color: var(--color-text-log);
             font-family: monospace;
             font-size: 0.85em;
@@ -478,12 +478,12 @@
 
         .record-button {
             border-color: var(--color-danger);
-            background: color-mix(in srgb, var(--color-danger) 40%, var(--color-background-page));
+            background: color-mix(in srgb, var(--color-danger) 40%, var(--color-black));
         }
 
         .record-button.recording {
             border-color: var(--color-danger);
-            background: color-mix(in srgb, var(--color-danger) 80%, var(--color-background-page));
+            background: color-mix(in srgb, var(--color-danger) 80%, var(--color-black));
         }
 
         #freehandTapButton { touch-action: manipulation; }
@@ -531,8 +531,8 @@
             right: 0;
             left: 0;
             height: 2px;
-            background: var(--color-mode-freehand);
-            border: 1px solid var(--color-mode-freehand);
+            background: color-mix(in srgb, var(--color-black) 50%, var(--color-mode-freehand));
+            border: 1px solid color-mix(in srgb, var(--color-black) 50%, var(--color-mode-freehand));
             border-radius: 0px;
             content: "";
             transform: translateY(-50%);
@@ -632,7 +632,7 @@
         .pattern-step.active {
             border-color: var(--color-accent);
             background: var(--color-accent);
-            color: var(--color-background-page);
+            color: var(--color-black);
         }
 
         .pattern-step.current {
@@ -796,7 +796,7 @@
             .card {
                 max-width: 1080px;
                 padding: 28px 32px;
-                border: 1px solid rgba(255, 255, 255, 0.08);
+                border: 0px solid rgba(255, 255, 255, 0.08);
                 box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
             }
 
