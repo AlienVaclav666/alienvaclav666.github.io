@@ -78,9 +78,9 @@
                     <div>
                         <label class="option-label">Metronome</label>
                         <div id="metronomeControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Metronome">
-                            <button type="button" data-metronome-mode="count-in" aria-pressed="false">Count in</button>
-                            <button class="selected" type="button" data-metronome-mode="count-rec" aria-pressed="true">Count + rec</button>
-                            <button type="button" data-metronome-mode="count-rec-play" aria-pressed="false">Rec + play</button>
+                            <button class="selected" type="button" data-metronome-option="count-in" aria-pressed="true">Count-in</button>
+                            <button class="selected" type="button" data-metronome-option="record" aria-pressed="true">Record</button>
+                            <button type="button" data-metronome-option="play" aria-pressed="false">Play</button>
                         </div>
                     </div>
                 </div>
@@ -92,10 +92,14 @@
                 
                 <section id="freehand-panel" class="mode-panel freehand-panel" role="tabpanel" aria-labelledby="freehand-tab" tabindex="0">
                     <section class="sequence-card" aria-labelledby="freehand-settings-title">
-                        <div class="grid grid--3 grid--end">
+                        <div class="grid grid--4 grid--end">
                             <div class="arpeggiator-option">
                                 <label class="option-label">Sequence</label>
                                 <button id="freehandRecordButton" class="record-button" type="button" aria-pressed="false">Record</button>
+                            </div>
+                            <div class="arpeggiator-option">
+                                <label class="option-label">Rhythm</label>
+                                <button id="freehandTapButton" type="button" disabled>Tap</button>
                             </div>
                             <div class="arpeggiator-option">
                                 <label class="option-label"></label>
@@ -107,7 +111,7 @@
                             </div>
                         </div>
                         <br>
-                        <p id="freehandRecordStatus" class="freehand-record-status" role="status">Press R or Record to arm, then use Space or a MIDI note to add events.</p>
+                        <p id="freehandRecordStatus" class="freehand-record-status" role="status">Press R or Record to arm, then use Tap, Space, or a MIDI note to add events.</p>
                         <br>
                         <div id="freehandTimeline" class="freehand-timeline" role="img" aria-label="No freehand events recorded">
                             <div class="freehand-timeline-track">
@@ -210,15 +214,15 @@
                         <li>Click a step to toggle it between active and rest. Clear turns all steps off. Group toggles visual groups of four steps, or three with Triplets enabled.</li>
                         <li>&lt;&lt; and &gt;&gt; shift the pattern by one step, wrapping at either end.</li>
                         <li>Play starts or stops an audition through browser audio. With no MIDI input selected, it uses the entered notes and Play mode; with a MIDI input selected, it plays a C4 test tone.</li>
-                        <li>Record plays a four-beat metronome count-in and downbeat cue through browser audio, then records one sequence pass. Metronome selects clicks during count-in only, count-in and recording, or count-in, recording, and playback. In MIDI clock mode, recording waits for incoming clock. Press Space or play a MIDI note to activate the current step. When the pass finishes, the recorded sequence plays once; press Record again to stop early.</li>
+                        <li>Record plays a four-beat metronome count-in and downbeat cue through browser audio, then records one sequence pass. Metronome toggles clicks independently for Count-in, Record, and Play. In MIDI clock mode, recording waits for incoming clock. Press Space or play a MIDI note to activate the current step. When the pass finishes, the recorded sequence plays once; press Record again to stop early.</li>
                     </ul>
                 </section>
                 <section class="instructions-group">
                     <h3>Freehand</h3>
                     <ul>
-                        <li>Press R or Record to arm, then press Space or play a MIDI note to record an event. Press R or Stop to finish; the timeline trims to the first and last events.</li>
+                        <li>Press R or Record to arm, then use Tap, Space, or a MIDI note to record an event. Press R or Stop to finish; the timeline trims to the first and last events.</li>
                         <li>Play mode and Metronome are shared by both modes. Test operates on the active mode's sequence: it auditions the advanced sequence or recorded freehand rhythm once, using the selected manual notes or a C4 test tone when a MIDI input is selected. Clear sequence removes the freehand recording.</li>
-                        <li>Count + rec enables clicks while recording; Rec + play also enables them during Test sequence. Count in does not add a separate count-in to Freehand recording.</li>
+                        <li>Record enables clicks while recording; Play enables them during Test sequence. Count-in does not add a separate count-in to Freehand recording.</li>
                     </ul>
                 </section>
                 <p class="instructions-note">MIDI Activity shows MIDI connection and note events. The transport status below the sequence reports playback and clock state.</p>

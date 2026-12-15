@@ -7,7 +7,7 @@ const sourceButtons = Array.from(document.querySelectorAll("#tempoSourceControl 
 const metronomeButtons = Array.from(document.querySelectorAll("#metronomeControl button"));
 const modeTabs = Array.from(document.querySelectorAll(".mode-tabs [role='tab']"));
 const freehandPanel = el("freehand-panel"), playModeSelect = el("playMode"), testPlaybackButton = el("testPlaybackButton");
-const freehandRecordButton = el("freehandRecordButton"), freehandClearSequenceButton = el("freehandClearSequenceButton");
+const freehandRecordButton = el("freehandRecordButton"), freehandTapButton = el("freehandTapButton"), freehandClearSequenceButton = el("freehandClearSequenceButton");
 const freehandRecordStatus = el("freehandRecordStatus"), freehandTimeline = el("freehandTimeline");
 const freehandTimelineMarkers = el("freehandTimelineMarkers"), freehandTimelineDuration = el("freehandTimelineDuration");
 
@@ -35,7 +35,8 @@ let freehandRecordingActive = false, freehandRecordingPending = false, freehandR
 let freehandTestPlaybackActive = false, freehandTestPlaybackPending = false, freehandTestPlaybackTimer = null, freehandTestOscillators = new Set();
 let freehandMetronomeTimer = null, nextFreehandMetronomeTime = 0, freehandMetronomeBeat = 1;
 let heldNotes = new Map(), randomNoteQueue = [];
-let testPlaybackActive = false, metronomeMode = "count-rec", nextMetronomeTime = 0, metronomeBeat = 1;
+let testPlaybackActive = false, nextMetronomeTime = 0, metronomeBeat = 1;
+const metronomeOptions = { "count-in": true, record: true, play: false };
 let testAudioContext = null, activeTestOscillators = new Set(), activeOutputNotes = new Map(), noteToken = 0, tapTimes = [];
 let externalClockRunning = false, externalClockStarted = false, externalClockTicks = 0, externalMetronomeTicks = 0, externalStepCount = 0;
 let lastClockTimestamp = null, clockIntervals = [];
@@ -79,6 +80,7 @@ function updateFreehandRecorderUI() {
     freehandRecordButton.setAttribute("aria-pressed", String(freehandRecordingActive));
     freehandRecordButton.classList.toggle("recording", freehandRecordingActive);
     freehandRecordButton.disabled = freehandRecordingPending || freehandTestPlaybackPending;
+    freehandTapButton.disabled = !freehandRecordingActive;
     freehandClearSequenceButton.disabled = (!count && !freehandRecordingActive) || freehandTestPlaybackPending;
     updateTestPlaybackButton();
 
@@ -115,7 +117,7 @@ async function toggleFreehandRecording() {
     }
 
     if (freehandTestPlaybackActive) stopFreehandTestPlayback();
-    freehandRecordingPending = metronomeMode !== "count-in";
+    freehandRecordingPending = metronomeOptions.record;
     updateFreehandRecorderUI();
     if (freehandRecordingPending) {
         try { await prepareTestAudio(); } 
@@ -312,7 +314,7 @@ function updateTransportUI() {
     el("tempo").disabled = tempoSource === "midi";
     el("decreaseTempoButton").disabled = el("tempo").disabled; el("increaseTempoButton").disabled = el("tempo").disabled; el("tapTempoButton").disabled = el("tempo").disabled;
     sourceButtons.forEach(b => { const s = b.dataset.source === tempoSource; b.classList.toggle("selected", s); b.setAttribute("aria-pressed", String(s)); });
-    metronomeButtons.forEach(b => { const m = b.dataset.metronomeMode === metronomeMode; b.classList.toggle("selected", m); b.setAttribute("aria-pressed", String(m)); });
+    metronomeButtons.forEach(b => { const m = Boolean(metronomeOptions[b.dataset.metronomeOption]); b.classList.toggle("selected", m); b.setAttribute("aria-pressed", String(m)); });
     updateTransportStatus(); updateNotesSourceUI(); renderPattern();
 }
 
@@ -391,7 +393,7 @@ function handleMidiClockMessage(status, timestamp) {
     if (!started) {
         externalClockTicks++; externalMetronomeTicks++;
         if (externalClockTicks % midiClocksPerStep() === 0) processExternalStep(timestamp);
-        if (externalMetronomeTicks % 24 === 0 && testPlaybackActive && metronomeMode === "count-rec-play") playFreq(externalMetronomeTicks % 96 === 0 ? 1320 : 880, timestamp, 55, activeTestOscillators);
+        if (externalMetronomeTicks % 24 === 0 && testPlaybackActive && metronomeOptions.play) playFreq(externalMetronomeTicks % 96 === 0 ? 1320 : 880, timestamp, 55, activeTestOscillators);
     }
 }
 
@@ -429,7 +431,7 @@ function scheduler() {
     while (transportStartTime + nextStep * dur < horizon) {
         scheduleStep(nextStep % pattern.length, transportStartTime + nextStep * dur, dur, nextStep); nextStep++;
     }
-    if (testPlaybackActive && metronomeMode === "count-rec-play") {
+    if (testPlaybackActive && metronomeOptions.play) {
         const bDur = 60000 / Number(el("tempo").value);
         if (!nextMetronomeTime) { nextMetronomeTime = Math.max(transportStartTime + bDur, performance.now() + 10); metronomeBeat = 1; }
         while (nextMetronomeTime < horizon) { playFreq(metronomeBeat % 4 === 0 ? 1320 : 880, nextMetronomeTime, 55, activeTestOscillators); nextMetronomeTime += bDur; metronomeBeat++; }
@@ -457,14 +459,14 @@ function scheduleStep(idx, schTime, dur, step) {
 
 function updateFreehandMetronome(restart = false) {
     if (restart && freehandMetronomeTimer !== null) { window.clearTimeout(freehandMetronomeTimer); freehandMetronomeTimer = null; }
-    const active = (freehandRecordingActive && metronomeMode === "count-rec") || (freehandTestPlaybackActive && metronomeMode === "count-rec-play");
+    const active = (freehandRecordingActive && metronomeOptions.record) || (freehandTestPlaybackActive && metronomeOptions.play);
     if (!active) { if (freehandMetronomeTimer !== null) { window.clearTimeout(freehandMetronomeTimer); freehandMetronomeTimer = null; } nextFreehandMetronomeTime = 0; freehandMetronomeBeat = 1; return; }
     if (restart || !nextFreehandMetronomeTime) { nextFreehandMetronomeTime = performance.now() + 60000 / Number(el("tempo").value); freehandMetronomeBeat = 1; }
     if (freehandMetronomeTimer === null) scheduleFreehandMetronome();
 }
 
 function scheduleFreehandMetronome() {
-    const active = (freehandRecordingActive && metronomeMode === "count-rec") || (freehandTestPlaybackActive && metronomeMode === "count-rec-play");
+    const active = (freehandRecordingActive && metronomeOptions.record) || (freehandTestPlaybackActive && metronomeOptions.play);
     if (!active) { updateFreehandMetronome(); return; }
     const bDur = 60000 / Number(el("tempo").value), horizon = performance.now() + 60;
     while (nextFreehandMetronomeTime < horizon) { playFreq(freehandMetronomeBeat % 4 === 0 ? 1320 : 880, nextFreehandMetronomeTime, 55, freehandTestOscillators); nextFreehandMetronomeTime += bDur; freehandMetronomeBeat++; }
@@ -484,7 +486,7 @@ function startManualScheduler() {
     if (!activeOutput && !testPlaybackActive) { setStatus("Select a MIDI output to hear the arpeggiator.", false); return false; }
     const bpm = Number(el("tempo").value); if (!isFinite(bpm) || bpm < 20 || bpm > 300) { el("tempo").setCustomValidity("Enter tempo 20-300."); el("tempo").reportValidity(); return false; }
     el("tempo").setCustomValidity(""); isRunning = true; transportStartTime = performance.now() + 40; nextStep = 0; currentStepIndex = 0;
-    nextMetronomeTime = (testPlaybackActive && metronomeMode === "count-rec-play") ? transportStartTime : 0; metronomeBeat = testPlaybackActive ? 0 : 1;
+    nextMetronomeTime = (testPlaybackActive && metronomeOptions.play) ? transportStartTime : 0; metronomeBeat = testPlaybackActive ? 0 : 1;
     scheduler(); updateTransportUI(); return true;
 }
 
@@ -576,12 +578,18 @@ bindKeySyncToggle("freehandResetOnNewNote", () => freehandResetOnNewNote, v => f
 playModeSelect.addEventListener("change", () => isRunning ? restartManualScheduler() : restartExternalPattern());
 metronomeButtons.forEach(b => {
     b.addEventListener("click", () => {
-        metronomeMode = b.dataset.metronomeMode;
-        nextMetronomeTime = (testPlaybackActive && metronomeMode === "count-rec-play" && tempoSource === "manual" && isRunning) ? performance.now() + 60000 / Number(el("tempo").value) : 0;
+        const opt = b.dataset.metronomeOption;
+        metronomeOptions[opt] = !metronomeOptions[opt];
+        nextMetronomeTime = (testPlaybackActive && metronomeOptions.play && tempoSource === "manual" && isRunning) ? performance.now() + 60000 / Number(el("tempo").value) : 0;
         metronomeBeat = 1; updateTransportUI(); updateFreehandMetronome(true);
     });
 });
 freehandRecordButton.addEventListener("click", toggleFreehandRecording);
+freehandTapButton.addEventListener("pointerdown", e => {
+    if (!freehandRecordingActive) return;
+    e.preventDefault();
+    recordFreehandEvent("Tap");
+});
 freehandClearSequenceButton.addEventListener("click", clearFreehandSequence);
 document.addEventListener("keydown", e => {
     if (e.repeat || (e.target instanceof Element && e.target.closest("input, select, textarea, [contenteditable='true']"))) return;
