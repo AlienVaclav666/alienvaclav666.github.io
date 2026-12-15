@@ -703,5 +703,87 @@
         }
 
         @media (min-width: 1200px) {
-            body { margin: 20px 10%; }
+            body { margin: 28px 10%; }
+        }
+
+        /* ===== Wide-screen gaps, margins & readability (safe to remove to revert) ===== */
+        @media (min-width: 900px) {
+            :root {
+                --control-height: 38px;
+                --control-row-gap: 28px;
+                --control-group-gap: 22px;
+                --label-control-gap: 6px;
+            }
+
+            .page-header {
+                max-width: 1080px;
+                margin: 0 auto 24px;
+            }
+
+            .page-header h1 { margin-bottom: 0; }
+
+            .layout {
+                gap: 24px;
+                margin-bottom: 24px;
+            }
+
+            .card {
+                max-width: 1080px;
+                padding: 28px 32px;
+            }
+
+            .card--standalone { margin-top: 24px; }
+            .card--setup { gap: 16px var(--control-group-gap); }
+            .card-title { margin-bottom: 28px; }
+
+            .midi-connection-controls { gap: 0; }
+            .midi-connection-controls > .option-label { margin-bottom: var(--label-control-gap); }
+            .midi-connection-control select { margin-top: 0; }
+            .midi-connection-control + .midi-connection-control { margin-top: 14px; }
+
+            .option-label,
+            .sequence-section-title {
+                font-size: 0.9rem;
+                color: #c2c2c2;
+            }
+
+            .card--mode hr { margin: 44px 32px; }
+            .card--mode hr + br { display: none; }
+
+            .mode-panel { padding: 24px; }
+            .test-controls { gap: 16px; }
+
+            .pattern-step {
+                font-size: clamp(0.85rem, 0.95vw, 1.05rem);
+                font-weight: 600;
+            }
+
+            .instructions-content {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 24px 32px;
+                font-size: 0.95rem;
+                line-height: 1.6;
+            }
+
+            .instructions-group + .instructions-group { margin-top: 0; }
+            .instructions-note { grid-column: 1 / -1; margin-top: 4px; }
+        }
+
+        @media (min-width: 1200px) {
+            :root {
+                --control-row-gap: 32px;
+                --control-group-gap: 26px;
+            }
+
+            .page-header {
+                max-width: 1120px;
+                margin-bottom: 28px;
+            }
+
+            .layout { gap: 28px; margin-bottom: 28px; }
+            .card { max-width: 1120px; padding: 32px 36px; }
+            .card--standalone { margin-top: 28px; }
+            .card--mode hr { margin: 52px 40px; }
+            .mode-panel { padding: 28px; }
         }
