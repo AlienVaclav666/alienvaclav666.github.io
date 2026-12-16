@@ -17,7 +17,7 @@
 #X obj 350 180 *~ 0;
 #X obj 500 30 ctlin 50;
 #X obj 500 60 / 127;
-#X obj 580 30 ctlin 55;
+#X obj 580 30 ctlin 54;
 #X obj 580 60 / 127;
 #X obj 660 30 ctlin 70;
 #X obj 660 60 / 127;
@@ -26,7 +26,7 @@
 #X obj 500 120 ctlin 51;
 #X obj 500 150 / 127;
 #X obj 500 180 expr $f1 * 4000;
-#X obj 580 120 ctlin 56;
+#X obj 580 120 ctlin 55;
 #X obj 580 150 / 127;
 #X obj 580 180 expr $f1 * 4000;
 #X obj 660 120 ctlin 71;
@@ -56,7 +56,7 @@
 #X obj 500 350 ctlin 53;
 #X obj 500 380 / 127;
 #X obj 50 530 *~ 0;
-#X obj 580 350 ctlin 58;
+#X obj 580 350 ctlin 57;
 #X obj 580 380 / 127;
 #X obj 150 530 *~ 0;
 #X obj 660 350 ctlin 74;
@@ -168,4 +168,3 @@
 #X connect 78 0 79 0;
 #X connect 79 0 80 0;
 #X connect 80 0 72 1;
-

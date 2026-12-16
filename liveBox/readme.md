@@ -1,101 +1,122 @@
-# 🎛️ Modular MIDI Groovebox, Looper & DJ Mixer Core
-## Comprehensive Multi-File Engineering Manual & API Specification
+# 🎛️ Hybrid MIDI Groovebox, 4-Track Looper & DJ Mixer (Architecture V2.1)
 
-This manual details the complete **multi-file modular audio engine** built in **Pure Data (Pd) Vanilla** using **Mutable Instruments Plaits** (`else/plaits~`) C++ DSP models. The system features multi-timbral mono synthesis, smart one-finger chords, true 4-voice polyphony, a dual-track quantized looper, and an advanced 4-channel DJ mixer with microphone and live input strips.
-
----
-
-## 🏗️ System Architecture & File Matrix
-
-For the engine to compile and execute with zero errors, keep these four files in the **exact same directory**:
-
-1.  📄 **`main.pd`**: The central MIDI routing and synchronization hub. Handles multi-channel parsing, smart chord boot-initialization, dynamic voice distribution via `[poly]`, and houses the `[clone voice 16]` matrix.
-2.  📄 **`voice.pd`**: The single-voice instrument template wrapping the `else/plaits~` engine. Instantiated 16 times inside `main.pd`.
-3.  📄 **`looper_core.pd`**: The multi-track memory station. Quantizes audio sample buffers (1, 2, or 4 bars) synced directly to the project BPM and provides discrete multi-channel audio feeds.
-4.  📄 **`mixer_core.pd`**: The performance production console. Features 4 independent channel strips (Track 1, Track 2, Live Synth, Mic) with individual Gain, 2-Band EQ, Level, Aux FX Send, and a master bipolar filter rack.
+A standalone, cross-platform modular audio engine built in **Pure Data (Pd) Vanilla** utilizing **Mutable Instruments Plaits** (`else/plaits~`) C++ DSP models. Designed for low-latency live performance on single-board computers (Raspberry Pi OS), mobile environments (`libpd` for Android/iOS), web browsers (`WebPd`), and desktop workstations (Windows/macOS).
 
 ---
 
-## 🎹 Voice Allocation & Keyboard Split Matrix
+## 🏗️ System Architecture & Signal Flow
 
-The 16-voice matrix inside `[clone voice 16]` is divided into three highly specialized performance zones based on incoming MIDI channels:
+All modules communicate via wireless audio (`[throw~]`/`[catch~]`, `[s~]`/`[r~]`) and control (`[s]`/`[r]`) buses, decoupling the DSP audio core from any hardware controller or visual UI layer.
 
-| Voice IDs | MIDI Channels | Playback Paradigm | Best Algorithmic Models (`CC 12`) |
-| :--- | :--- | :--- | :--- |
-| **0 - 7** | **Channels 1 - 8** | **Monophonic Synthesis** | Model 0 (Analog), 1 (Folding), 10 (Kick), 11 (Snare) |
-| **8 - 11** | **Channels 9 - 12** | **Smart One-Finger Chords** | Model 6 (Plaits Chord Generator - Auto Scale/Inversion) |
-| **12 - 15** | **Channel 16** | **True 4-Voice Polyphony** | Any melodic model (0-5, 7) played via standard poly keyboard |
 
----
-
-## 🎛️ Complete Control & Parameter Mapping Specification (The API)
-
-### 1. Synthesizer Voice Controls (Global or Channel-Specific)
-| Parameter | MIDI Mapping | Value Ranges | Target Engine Action |
-| :--- | :--- | :--- | :--- |
-| **Pitch** | `notein` Note Number | `0 - 127` | Set oscillator frequency via `[mtof]` |
-| **Trigger** | `notein` Velocity | `0 - 127` | Fire internal Low Pass Gate (LPG) decay envelope |
-| **Timbre** | **CC 10** | `0 - 127` | Sweep primary wave attribute / macro modification |
-| **Morph** | **CC 11** | `0 - 127` | Adjust secondary modulation / FM index / wavetable scan |
-| **Model** | **CC 12** | `0 - 15` | Select active Plaits engine model |
-
-### 2. Live Performance Looper Controls
-| Parameter | MIDI Mapping | Values | Target Engine Action |
-| :--- | :--- | :--- | :--- |
-| **Track 1 Record** | **CC 20** | `>0` Gate Open / `0` Close | Capture master live synth audio into RAM buffer `track1` |
-| **Track 2 Record** | **CC 21** | `>0` Gate Open / `0` Close | Capture master live synth audio into RAM buffer `track2` |
-| **Track 1 Quantize**| **CC 30** | `0` = 1 bar, `1` = 2 bars, `2` = 4 bars | Adjust phrase sample-buffer multiplier for Track 1 |
-| **Track 2 Quantize**| **CC 31** | `0` = 1 bar, `1` = 2 bars, `2` = 4 bars | Adjust phrase sample-buffer multiplier for Track 2 |
-
-### 3. Production Mixer & Channel Strip Controls
-| Parameter | CC Track 1 | CC Track 2 | CC Live Synth | CC Microphone | Value Action |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Input Gain** | **CC 50** | **CC 55** | **CC 70** | **CC 60** | `0 - 127` (Attenuates input pre-EQ) |
-| **EQ Low Cut** | **CC 51** | **CC 56** | **CC 71** | **CC 61** | `0-4kHz` cutoff sweep via `[lop~]` |
-| **EQ High Cut**| **CC 52** | **CC 57** | **CC 72** | **CC 62** | `0-15kHz` cutoff sweep via `[hip~]` |
-| **Level Fader**| *Crossfader*| *Crossfader*| **CC 73** | **CC 63** | `0 - 127` (Linear volume scaling) |
-| **Aux FX Send**| **CC 53** | **CC 58** | **CC 74** | **CC 64** | `0 - 127` (Routes post-EQ to `gbox_fx_send`) |
-
-*   **Crossfader (CC 45):** Smoothly transitions between Track 1 (`Value 0`) and Track 2 (`Value 127`).
-*   **Master Performance Filter Sweep (CC 40):** Bipolar single-knob control. Center position (`64`) is entirely bypassed. Sweeping Left (`63 - 0`) introduces an aggressive Low-Pass Filter. Sweeping Right (`65 - 127`) introduces a High-Pass Filter.
+                     ┌─────────────────────────────────────────┐
+                     │         CONTROL LAYER (MIDI / UI)       │
+                     └────────────────────┬────────────────────┘
+                                          │
+        ┌─────────────────────────────────┼─────────────────────────────────┐
+        │                                 ▼                                 │
+        │                   ┌───────────────────────────┐                   │
+        │                   │      [clock_core.pd]      │                   │
+        │                   │ Float BPM + TAP Tempo     │                   │
+        │                   │ Broadcasts: gbox_bpm/bar  │                   │
+        │                   └─────────────┬─────────────┘                   │
+        │                                 │ (Sync Pulses)                   │
+        ▼                                 ▼                                 ▼
+┌─────────────────┐               ┌─────────────────┐               ┌─────────────────┐
+│    [main.pd]    │               │[looper_core.pd] │               │  [fx_core.pd]   │
+│  MIDI Router    │               │ 4-Track Buffers │               │ Synced Delay +  │
+│  & Voice Alloc  │               │ Bar-Quantized   │               │ Freeverb Engine │
+└────────┬────────┘               │ Overdub/Replace │               └────────▲────────┘
+         │                        └────────▲────────┘                        │
+         ▼                                 │                                 │
+┌─────────────────┐                        │ (Track 1+2 / 3+4 Pairs)         │ (Aux Send/
+│[clone voice 32] │                        ▼                                 │  Return)
+│ 16x Mono Plaits │──────────────►┌─────────────────┐◄───────────────────────┘
+│  8x Poly A      │ (Live Bus)    │ [mixer_core.pd] │
+│  8x Poly B      │──────────────►│ Deck A / Deck B │───► [dac~] Stereo Master Out
+└─────────────────┘               │ Crossfader + Mic│
+                                  └─────────────────┘
 
 ---
 
-## ⚙️ Host System Setup & Headless Deployment
+## 📂 Modular File Structure
 
-### Local Development (Windows 10 / macOS)
-1. Download and install **Pure Data Vanilla** (v0.55 or higher).
-2. Install low-latency audio drivers (such as **ASIO4ALL** for Windows onboarding). Select **ASIO** under **Media -> Audio Settings**.
-3. Open **Help -> Find Externals**, type **`else`**, and install the comprehensive library to activate the native `else/plaits~` object.
-4. Set up your hardware interface via **Media -> MIDI Settings**. Open **`main.pd`** and check the **DSP** box.
+Keep all **6 files** inside the same project directory and launch **`main.pd`**:
 
-### Headless Production Deployment (Raspberry Pi OS)
-To embed this multi-file audio engine inside a dedicated custom hardware groovebox without displaying a heavy window desktop environment:
-1. Mount your project files into a clear path: `/home/pi/groovebox/`.
-2. Install Pure Data and the skompilowane dependencies directly via terminal:
-   ```bash
-   sudo apt-get update && sudo apt-get install puredata pd-else -y
-   ```
-3. Append this execution script inside your system startup config (`/etc/rc.local` or a specialized systemd service profile) to fire up the system on power connection:
-   ```bash
-   pd -nogui -rt -audiobuf 5 -alsamidi /home/pi/groovebox/main.pd &
-   ```
+1. **`main.pd`**: Master MIDI router, voice allocator (`[clone voice 32]`), and module loader.
+2. **`voice.pd`**: Single Plaits synthesis instance featuring velocity-sensitive LPG, custom Attack envelope, tempo-syncable LFO, 7-mode analog drift simulator, and `[switch~]` DSP auto-sleep.
+3. **`clock_core.pd`**: Central metronome generating floating-point BPM (`gbox_bpm`), beat pulses (`gbox_beat`), and measure triggers (`gbox_bar`) with TAP Tempo.
+4. **`looper_core.pd`**: 4-track bar-quantized audio recorder supporting Overdub/Replace modes, selectable input routing, and stereo pair summing (Tracks 1+2 and Tracks 3+4).
+5. **`mixer_core.pd`**: 4-channel DJ performance console (Deck A, Deck B, Live Synths, Microphone) with crossfader, 2-band EQs, Aux FX sends, and bipolar Master Filter Sweep.
+6. **`fx_core.pd`**: Wireless auxiliary effects rack providing a BPM-synced feedback delay and stereo reverb.
 
 ---
 
-## 🎹 Appendix: The 16 Plaits Engine Reference
+## 🎹 32-Voice Synthesis Matrix (`[clone voice 32]`)
 
-*   **0: Virtual Analog** – Classic double detuned saw/square waves for sub-basses and soaring leads.
-*   **1: Waveshaping** – Asymmetric wavefolding processing driven by a triangle core oscillator.
-*   **2: 2-Operator FM** – Complex feedback-modulated carrier/modulator pairs.
-*   **3: Granular Formant** – Digital formant filters emulating choir and vocal vowels.
-*   **4: Harmonic Additive** – Overlapping sine wave partial generation for bell and organ structures.
-*   **5: Wavetable Synthesis** – Continuous interpolation scanning across a 2D wavetable canvas grid.
-*   **6: Chord Generator** – Auto-building triads and intervals driven by single notes (`timbre`/`morph` shift voicings).
-*   **7: Modal Resonator** – Acoustic Karplus-Strong string physical modeling.
-*   **8: Granular Cloud** – High-density particle grain clouds.
-*   **9: Particle Noise** – Resonant state-variable high-pass and low-pass filtered noise profiles.
-*   **10: Extended Bass Drum** – Deep punchy kick emulations with fast pitch-decay envelopes.
-*   **11: Extended Snare Drum** – Dual-band physical noise structures modeled around analog snare wires.
-*   **12: Metallic Hi-Hat** – Metallic cybernetic multi-operator cymbal synthesis.
-*   **13 - 15: Acoustic Resonators** – Physical string, woodblock, and industrial metallic strike resonators.
+The 32 independent Plaits engines are strictly isolated into three performance zones:
+
+| Zone | Voice IDs | MIDI Channel | Allocation Behavior | Intended Use |
+| **Percussion Bank (8x)** | `0 - 7` | **Channel 1** | Note-split (MIDI Notes `36 - 43`) | Individual drum synthesis models with isolated per-voice CC parameters |
+| **Mono Melodic (8x)** | `8 - 15` | **Channels 2 - 9** | 1 voice per MIDI channel (Legato) | Independent monophonic basslines, leads, and acid sequences |
+| **Polyphonic Synth A** | `16 - 23` | **Channel 15** | 8-voice `[poly 8 1]` allocator | Defaulted to Plaits Model 6 (Chord Generator) or lush pads |
+| **Polyphonic Synth B** | `24 - 31` | **Channel 16** | 8-voice `[poly 8 1]` allocator | Traditional two-handed polyphonic keyboard playing |
+
+### Per-Voice DSP Features (`voice.pd`)
+* **Velocity-Sensitive LPG + Attack:** Incoming note velocity (`0–127` scaled to `0.0–1.0`) drives the Plaits trigger input, naturally darkening quiet notes via the virtual vactrol Low Pass Gate. Extended with a `[line~]` Attack stage.
+* **LFO Matrix:** Each voice contains an independent LFO (Sine, Triangle, Sawtooth, Sample & Hold) routable to Pitch, Harmonics, Timbre, or Morph, with Free (Hz) or Clock-Synced rhythmic divisions.
+* **7-Mode Analog Drift Simulator:**
+  * `0`: Bypass (digital precision).
+  * `1 - 3`: Per-trigger stepped random variations in pitch and timbre (subtle to worn-out vintage).
+  * `4 - 6`: Continuous thermal/voltage Brownian noise modulation (slow warm-up to unstable power supply).
+* **CPU Optimization (`[switch~]`):** Each voice automatically powers down its DSP processing after its Attack + Decay envelope finishes, reducing idle CPU usage to near 0%.
+
+---
+
+## 🎛️ Complete MIDI Control Specification
+
+### 1. Central Clock & Effects (`clock_core.pd` & `fx_core.pd`)
+
+| Parameter | MIDI CC | Range / Behavior |
+| **Master BPM Coarse** | **CC 100** | `60.0` to `180.0` BPM |
+| **Master BPM Fine Tune** | **CC 101** | `±2.0` BPM (float precision) |
+| **TAP Tempo** | **CC 102** | Value `127` taps tempo interval |
+| **Delay Feedback** | **CC 110** | `0%` to `85%` |
+| **Delay Wet Level** | **CC 111** | `0.0` to `1.0` |
+| **Reverb Room Size** | **CC 112** | `0.0` to `1.0` |
+| **Reverb Wet Level** | **CC 113** | `0.0` to `1.0` |
+
+### 2. 4-Track Quantized Looper (`looper_core.pd`)
+Recording arms on button press and automatically starts/stops on the nearest full measure boundary (`gbox_bar`).
+
+| Track | Record / Overdub Gate | Loop Length (`0`=1 Bar, `1`=2 Bars, `2`=4 Bars) | Output Bus Assignment |
+| **Track 1** | **CC 20** | **CC 30** | Summed to **Deck A** (Mixer Ch 1) |
+| **Track 2** | **CC 21** | **CC 31** | Summed to **Deck A** (Mixer Ch 1) |
+| **Track 3** | **CC 22** | **CC 32** | Summed to **Deck B** (Mixer Ch 2) |
+| **Track 4** | **CC 23** | **CC 33** | Summed to **Deck B** (Mixer Ch 2) |
+
+### 3. 4-Channel DJ Performance Mixer (`mixer_core.pd`)
+
+| Channel Strip | Input Source | Gain | EQ Low | Level Fader | Aux FX Send | Crossfader Routing |
+| **Deck A** | Looper Tracks 1 + 2 | **CC 50** | **CC 51** | **CC 52** | **CC 53** | Crossfader Left (`0`) |
+| **Deck B** | Looper Tracks 3 + 4 | **CC 54** | **CC 55** | **CC 56** | **CC 57** | Crossfader Right (`127`) |
+| **Live Synths** | Real-time Mono + Poly A/B | **CC 70** | **CC 71** | **CC 73** | **CC 74** | Bypasses Crossfader (Direct to Master) |
+| **Microphone** | Hardware Input (`adc~ 1`) | **CC 60** | **CC 61** | **CC 63** | **CC 64** | Bypasses Crossfader (Direct to Master) |
+
+* **DJ Crossfader:** **CC 45** (Blends smoothly between Deck A and Deck B).
+* **Bipolar Master Sweep Filter:** **CC 40** (`0–63` = Low-Pass Filter sweep, `64` = Neutral Bypass, `65–127` = High-Pass Filter sweep).
+
+---
+
+## 🚀 Setup & Deployment
+
+### Desktop Prototyping (Windows / macOS / Linux)
+1. Install **Pure Data Vanilla** (v0.55+).
+2. Open **Help -> Find Externals**, search for **`else`**, and install the package (provides `else/plaits~` and `else/freeverb~`).
+3. On Windows, install **ASIO4ALL** and select **ASIO** in **Media -> Audio Settings** for low-latency performance.
+4. Open **`main.pd`** and enable the **DSP** checkbox.
+
+### Headless Embedded Execution (Raspberry Pi OS)
+```bash
+sudo apt-get update && sudo apt-get install puredata pd-else -y
+pd -nogui -rt -audiobuf 5 -alsamidi /path/to/project/main.pd &
