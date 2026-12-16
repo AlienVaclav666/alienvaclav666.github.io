@@ -39,13 +39,7 @@
                         <label class="option-label">MIDI activity</label>
                         <div id="log" class="log-box" aria-live="polite"></div>
                     </div>
-                </div>
-            </details>
-
-            <section class="card card--mode" aria-label="Arpeggiator mode">
-                <h2 id="mode-title" class="card-title">SEQUENCED ARPEGIATOR</h2>
-                
-                <div class="setup-controls grid grid--auto">
+                    <div class="setup-controls grid grid--auto">
                     <div>
                         <label class="option-label">Tempo source</label>
                         <div id="tempoSourceControl" class="segmented-control segmented-control--wide" role="group" aria-label="Tempo source">
@@ -69,6 +63,25 @@
                         </div>
                     </div>
                     <div>
+                        <label class="option-label">Metronome</label>
+                        <div id="metronomeControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Metronome">
+                            <button class="selected" type="button" data-metronome-option="count-in" aria-pressed="true">Count-in</button>
+                            <button class="selected" type="button" data-metronome-option="record" aria-pressed="true">Record</button>
+                            <button type="button" data-metronome-option="play" aria-pressed="false">Play</button>
+                        </div>
+                    </div>
+                    <div>
+                        <br>
+                    </div>
+                </div>
+                </div>
+            </details>
+
+            <section class="card card--mode" aria-label="Arpeggiator mode">
+                <h2 id="mode-title" class="card-title">SEQUENCED ARPEGIATOR</h2>
+                
+                <div class="setup-controls grid grid--auto">
+                    <div>
                         <label class="option-label">Play mode</label>
                         <select id="playMode">
                             <option value="chord">Chord</option>
@@ -79,15 +92,9 @@
                         </select>
                     </div>
                     <div>
-                        <label class="option-label">Metronome</label>
-                        <div id="metronomeControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Metronome">
-                            <button class="selected" type="button" data-metronome-option="count-in" aria-pressed="true">Count-in</button>
-                            <button class="selected" type="button" data-metronome-option="record" aria-pressed="true">Record</button>
-                            <button type="button" data-metronome-option="play" aria-pressed="false">Play</button>
-                        </div>
+                        <br>
                     </div>
                 </div>
-<hr><br>
                 <div class="mode-tabs" role="tablist" aria-label="Arpeggiator mode">
                     <button id="freehand-tab" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="freehand-panel" tabindex="0">FREEHAND</button>
                     <button id="advanced-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="advanced-panel" tabindex="-1">ADVANCED</button>
