@@ -5,8 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MIDI Sequenced Arpeggiator</title>
     <link rel="stylesheet" href="midiSeqArp.css">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
 </head>
 <body>
+    
     <header class="page-header">
         <h1>MIDI Sequenced Arpeggiator</h1>
     </header>
@@ -39,7 +43,9 @@
                         <label class="option-label">MIDI activity</label>
                         <div id="log" class="log-box" aria-live="polite"></div>
                     </div>
-                    <div class="setup-controls grid grid--auto">
+                </div>    
+                <hr class="hr"><br>
+                <div class="grid grid--auto">
                     <div>
                         <label class="option-label">Tempo source</label>
                         <div id="tempoSourceControl" class="segmented-control segmented-control--wide" role="group" aria-label="Tempo source">
@@ -47,6 +53,7 @@
                             <button id="midiSourceButton" type="button" data-source="midi" aria-pressed="false">MIDI clock</button>
                         </div>
                     </div>
+
                     <div class="grid grid--2 grid--start">
                         <div>
                             <label class="option-label">Tempo (BPM)</label>
@@ -70,19 +77,17 @@
                             <button type="button" data-metronome-option="play" aria-pressed="false">Play</button>
                         </div>
                     </div>
-                    <div>
-                        <br>
-                    </div>
                 </div>
-                </div>
+                
             </details>
 
             <section class="card card--mode" aria-label="Arpeggiator mode">
                 <h2 id="mode-title" class="card-title">SEQUENCED ARPEGIATOR</h2>
                 
-                <div class="setup-controls grid grid--auto">
-                    <div>
-                        <label class="option-label">Play mode</label>
+                <div class="play-mode-row">
+                    <hr class="hr">
+                    <div class="control-group">
+                        <label class="option-label" for="playMode">Play mode</label>
                         <select id="playMode">
                             <option value="chord">Chord</option>
                             <option value="ascend">Ascend</option>
@@ -91,10 +96,9 @@
                             <option value="random-mono3">Random Mono</option>
                         </select>
                     </div>
-                    <div>
-                        <br>
-                    </div>
+                    <hr class="hr">
                 </div>
+
                 <div class="mode-tabs" role="tablist" aria-label="Arpeggiator mode">
                     <button id="freehand-tab" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="freehand-panel" tabindex="0">FREEHAND</button>
                     <button id="advanced-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="advanced-panel" tabindex="-1">ADVANCED</button>
