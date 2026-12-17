@@ -21,6 +21,7 @@
             --color-danger: #f44336;
             --color-mode-advanced: #87664a;
             --color-mode-freehand: #687d68;
+            --color-mode-euclidean: #557385;
             --control-height: 36px;
             --control-row-gap: 24px;
             --control-group-gap: 16px;
@@ -103,16 +104,17 @@
         .grid > h2 { margin-bottom: 0; }
         .grid label { margin-top: 0; }
 
-        .play-mode-row {
-            display: flex;
+        .centered-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(60%, 40%) minmax(0, 1fr);
             align-items: center;
-            gap: 12px;
             width: 100%;
+            margin-bottom: var(--control-row-gap);
         }
 
-        .play-mode-row .control-group {
-            flex-grow: 4;
-            white-space: nowrap;
+        .centered-row > * {
+            grid-column: 2;
+            min-width: 0;
         }
 
         /* ===== Form controls and generic UI ===== */
@@ -316,7 +318,7 @@
         /* ===== Mode tabs and panels ===== */
         .mode-tabs {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 8px;
             margin-top: var(--control-row-gap);
 
@@ -343,6 +345,10 @@
             --mode-accent: var(--color-mode-freehand);
         }
 
+        .mode-tab[aria-controls="euclidean-panel"] {
+            --mode-accent: var(--color-mode-euclidean);
+        }
+
         .mode-panel {
             padding: 16px;
             border: 1px solid var(--color-mode-advanced);
@@ -353,6 +359,8 @@
             min-height: 120px;
             border-color: var(--color-mode-freehand);
         }
+
+        .euclidean-panel { border-color: var(--color-mode-euclidean); }
 
         /* ===== Tempo and arpeggiator options ===== */
         .tap-tempo-control {
@@ -376,18 +384,17 @@
             padding: 0;
         }
 
-        #tempo,
-        #stepCount { text-align: center; }
+        .number-entry > input {
+            padding-right: 2px;
+            padding-left: 2px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
 
         #tempo {
             padding-right: 1px;
             padding-left: 1px;
             font-size: 0.875rem;
-        }
-
-        #stepCount {
-            padding-right: 2px;
-            padding-left: 2px;
         }
 
         .arpeggiator-option > button { width: 100%; }
@@ -502,7 +509,7 @@
             background: color-mix(in srgb, var(--color-danger) 80%, var(--color-black));
         }
 
-        #freehandTapButton { touch-action: manipulation; }
+        .touch-fast { touch-action: manipulation; }
 
         /* ===== Freehand timeline ===== */
         .freehand-record-status {
@@ -511,7 +518,7 @@
             font-size: 0.9em;
         }
 
-        .freehand-timeline-row {
+        .inline-control-row {
             display: flex;
             align-items: end;
             gap: var(--control-group-gap);
@@ -528,14 +535,14 @@
             margin: 0 0 10px;
         }
 
-        .freehand-step-controls {
+        .button-stack--vertical {
             display: grid;
             flex: 0 0 auto;
             grid-template-columns: var(--control-height);
             gap: 4px;
         }
 
-        .sequence-card .freehand-step-controls > button {
+        .sequence-card .button-stack--vertical > button {
             height: 30px;
             min-height: 30px;
             padding: 0;
@@ -660,6 +667,8 @@
         }
 
         .pattern-step:hover:not(:disabled) { filter: brightness(1.25); }
+        .sequence-grid--readonly .pattern-step { cursor: default; }
+        .sequence-grid--readonly .pattern-step:hover:not(:disabled) { filter: none; }
 
         .sequence-shift-controls {
             display: flex;
@@ -715,7 +724,7 @@
 
         .card-toggle-meta.connected { color: var(--color-success); }
         details[open] > .card-toggle > .card-toggle-meta { display: none; }
-        .setup-card[open] > .card-toggle { margin-bottom: var(--control-row-gap); }
+        .collapsible-card[open] > .card-toggle { margin-bottom: var(--control-row-gap); }
         .instructions-card[open] > .card-toggle { margin-bottom: 16px; }
         details[open] > .card-toggle::after { content: "–"; font-size: 1rem; opacity: 0.55; }
 
@@ -759,14 +768,22 @@
                 grid-column: 1;
                 grid-row: auto;
             }
+            .mode-tab { font-size: 0.85rem; padding: 0 6px; }
             .setup-controls { grid-template-columns: minmax(0, 1fr); }
             .advanced-settings-controls { grid-template-columns: minmax(0, 1fr); }
+            #euclidean-panel > .grid--3 { grid-template-columns: minmax(0, 1fr); }
             .sequence-grid { gap: 12px 8px; }
             .step-group { gap: 2px; }
-            #stepLengthControl button {
+            #stepLengthControl button,
+            #euclideanStepLengthControl button {
                 padding-right: 6px;
                 padding-left: 6px;
             }
+        }
+
+        @media (max-width: 600px) {
+            hr { border-top-color: transparent; }
+            hr.hr--persistent { border-top-color: var(--color-background-control); }
         }
 
         @media (min-width: 561px) {

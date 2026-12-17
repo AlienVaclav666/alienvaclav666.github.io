@@ -16,11 +16,12 @@
     </header>
     <main>
         <div class="layout">
-            <details class="card setup-card" open aria-labelledby="setup-title">
+            <details class="card collapsible-card" open aria-labelledby="setup-title">
                 <summary class="card-toggle">
                     <h2 id="setup-title" class="card-title">SETUP</h2>
                     <span id="setupSummaryStatus" class="card-toggle-meta"></span>
                 </summary>
+                <hr>
                 <div class="card--setup">
                     <div class="status-control">
                         <label class="option-label">Status</label>
@@ -83,10 +84,9 @@
 
             <section class="card card--mode" aria-label="Arpeggiator mode">
                 <h2 id="mode-title" class="card-title">SEQUENCED ARPEGIATOR</h2>
-                
-                <div class="play-mode-row">
-                    <hr class="hr">
-                    <div class="control-group">
+<hr>                
+                <div class="centered-row">
+                    <div>
                         <label class="option-label" for="playMode">Play mode</label>
                         <select id="playMode">
                             <option value="chord">Chord</option>
@@ -96,12 +96,12 @@
                             <option value="random-mono3">Random Mono</option>
                         </select>
                     </div>
-                    <hr class="hr">
                 </div>
-
+<hr>
                 <div class="mode-tabs" role="tablist" aria-label="Arpeggiator mode">
                     <button id="freehand-tab" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="freehand-panel" tabindex="0">FREEHAND</button>
                     <button id="advanced-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="advanced-panel" tabindex="-1">ADVANCED</button>
+                    <button id="euclidean-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="euclidean-panel" tabindex="-1">EUCLIDEAN</button>
                 </div>
                 
                 <section id="freehand-panel" class="mode-panel freehand-panel" role="tabpanel" aria-labelledby="freehand-tab" tabindex="0">
@@ -117,7 +117,7 @@
                             </div>
                             <div class="arpeggiator-option">
                                 <label class="option-label">Rhythm</label>
-                                <button id="freehandTapButton" type="button" disabled>Tap</button>
+                                <button id="freehandTapButton" class="touch-fast" type="button" disabled>Tap</button>
                             </div>
                             <div class="arpeggiator-option">
                                 <label class="option-label">Reset</label>
@@ -127,7 +127,7 @@
                         <br>
                         <p id="freehandRecordStatus" class="freehand-record-status" role="status">Press R or Record to arm, then use Tap, Space, or a MIDI note to add events.</p>
                         <br>
-                        <div class="freehand-timeline-row">
+                        <div class="inline-control-row">
                             <div id="freehandTimeline" class="freehand-timeline" role="img" aria-label="No freehand events recorded">
                                 <div class="freehand-timeline-track">
                                     <div id="freehandTimelineMarkers" class="freehand-timeline-markers" aria-hidden="true"></div>
@@ -137,8 +137,8 @@
                                     <span id="freehandTimelineDuration">0.00 s</span>
                                 </div>
                             </div>
-                            <div class="freehand-step-controls" role="group" aria-label="Freehand step controls">
-                                <label class="option-label">mod</label>
+                            <div class="button-stack--vertical" role="group" aria-label="Freehand step controls">
+                                <label class="option-label">step</label>
                                 <button id="freehandDuplicateStepButton" class="number-adjust-button" type="button" aria-label="Duplicate last step" title="Duplicate last step with its time interval" disabled>+</button>
                                 <button id="freehandRemoveStepButton" class="number-adjust-button" type="button" aria-label="Delete last step" title="Delete last step" disabled>-</button>
                             </div>
@@ -175,7 +175,7 @@
                             </div>
                         </div>
                     </section>
-                    <hr>
+                    <hr class="hr--persistent">
                     <section class="sequence-card" aria-labelledby="sequence-title">
                         <section class="rhythm-section" aria-labelledby="rhythm-title">
                             <h3 id="rhythm-title" class="sequence-section-title">Rhythm</h3>
@@ -190,6 +190,59 @@
                             <button id="moveStepsLeftButton" type="button" aria-label="Shift steps left" title="Shift active steps one step left; steps wrap around">&lt;&lt;</button>
                             <button id="moveStepsRightButton" type="button" aria-label="Shift steps right" title="Shift active steps one step right; steps wrap around">&gt;&gt;</button>
                         </div>
+                    </section>
+                </section>
+                <section id="euclidean-panel" class="mode-panel euclidean-panel combined-card" role="tabpanel" aria-labelledby="euclidean-tab" tabindex="0" hidden>
+                    <section class="grid grid--3" aria-label="Euclidean parameters">
+                        <div>
+                            <label class="option-label" for="euclideanSteps">Steps</label>
+                            <div class="number-entry" role="group" aria-label="Euclidean steps">
+                                <input type="number" id="euclideanSteps" min="1" max="64" step="1" value="16">
+                                <button class="number-adjust-button" type="button" data-adjust-target="euclideanSteps" data-adjust-dir="-1" aria-label="Decrease Euclidean steps">-</button>
+                                <button class="number-adjust-button" type="button" data-adjust-target="euclideanSteps" data-adjust-dir="1" aria-label="Increase Euclidean steps">+</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="option-label" for="euclideanPulses">Pulses</label>
+                            <div class="number-entry" role="group" aria-label="Euclidean pulses">
+                                <input type="number" id="euclideanPulses" min="0" max="16" step="1" value="4">
+                                <button class="number-adjust-button" type="button" data-adjust-target="euclideanPulses" data-adjust-dir="-1" aria-label="Decrease Euclidean pulses">-</button>
+                                <button class="number-adjust-button" type="button" data-adjust-target="euclideanPulses" data-adjust-dir="1" aria-label="Increase Euclidean pulses">+</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="option-label" for="euclideanRotation">Rotation</label>
+                            <div class="number-entry" role="group" aria-label="Euclidean rotation">
+                                <input type="number" id="euclideanRotation" min="0" max="15" step="1" value="0">
+                                <button class="number-adjust-button" type="button" data-adjust-target="euclideanRotation" data-adjust-dir="-1" aria-label="Decrease Euclidean rotation">-</button>
+                                <button class="number-adjust-button" type="button" data-adjust-target="euclideanRotation" data-adjust-dir="1" aria-label="Increase Euclidean rotation">+</button>
+                            </div>
+                        </div>
+                    </section>
+                    <br>
+                    <section class="grid grid--2 advanced-settings-controls" aria-label="Euclidean timing settings">
+                        <div>
+                            <label class="option-label">Step length</label>
+                            <div id="euclideanStepLengthControl" class="segmented-control segmented-control--wide" role="group" aria-label="Euclidean step length">
+                                <button type="button" data-step-beats="0.5" aria-pressed="false">1/8</button>
+                                <button class="selected" type="button" data-step-beats="0.25" aria-pressed="true">1/16</button>
+                            </div>
+                        </div>
+                        <div class="grid grid--2 grid--end">
+                            <div class="arpeggiator-option">
+                                <label class="option-label">Feel</label>
+                                <button id="euclideanTriplets" class="toggle-button" type="button" aria-pressed="false">Triplets</button>
+                            </div>
+                            <div class="arpeggiator-option">
+                                <label class="option-label">Reset</label>
+                                <button id="euclideanResetOnNewNote" class="toggle-button" type="button" aria-pressed="true">Key Sync</button>
+                            </div>
+                        </div>
+                    </section>
+                    <hr class="hr--persistent">
+                    <section class="sequence-card" aria-label="Euclidean pattern">
+                        <h3 id="euclidean-rhythm-title" class="sequence-section-title">Rhythm</h3>
+                        <div id="euclideanGrid" class="sequence-grid sequence-grid--readonly" aria-label="Euclidean sequence steps"></div>
                     </section>
                 </section>
                 <section class="test-section" aria-labelledby="test-title">
@@ -244,6 +297,13 @@
                         <li>Press R or Record to arm, then use Tap, Space, or a MIDI note to record an event. Press R or Stop to finish; drag timeline markers (or use Left/Right arrows) to fine-tune timing, and use - / + next to the timeline to delete or duplicate the last step.</li>
                         <li>Play mode and Metronome are shared by both modes. Test operates on the active mode's sequence: it loops the advanced sequence or recorded freehand rhythm until stopped, using the selected manual notes or a C4 test tone when a MIDI input is selected. Clear sequence removes the freehand recording.</li>
                         <li>Record enables clicks while recording; Play enables them during Test sequence. Count-in does not add a separate count-in to Freehand recording.</li>
+                    </ul>
+                </section>
+                <section class="instructions-group">
+                    <h3>Euclidean</h3>
+                    <ul>
+                        <li>Set Steps (1–64), Pulses (hits distributed evenly across steps), and Rotation (step offset) to generate a rhythmic pattern.</li>
+                        <li>Step length, Triplets, Key Sync, Play mode, and Test work the same as in Advanced.</li>
                     </ul>
                 </section>
                 <p class="instructions-note">MIDI Activity shows MIDI connection and note events. The transport status below the sequence reports playback and clock state.</p>
