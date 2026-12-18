@@ -8,6 +8,8 @@ const humanizeButtons = Array.from(document.querySelectorAll("#humanizeControl b
 const ghostButtons = Array.from(document.querySelectorAll("#ghostControl button"));
 const modeTabs = Array.from(document.querySelectorAll(".mode-tabs [role='tab']"));
 const freehandPanel = el("freehand-panel"), euclideanPanel = el("euclidean-panel"), playModeSelect = el("playMode"), testPlaybackButton = el("testPlaybackButton");
+const freehandPlayModeSelect = el("freehandPlayMode");
+const freehandQuantizeButtons = Array.from(document.querySelectorAll("#freehandQuantizeControl button"));
 const euclideanStepsInput = el("euclideanSteps"), euclideanPulsesInput = el("euclideanPulses");
 const freehandRecordButton = el("freehandRecordButton"), freehandTapButton = el("freehandTapButton"), freehandClearSequenceButton = el("freehandClearSequenceButton");
 const freehandRemoveStepButton = el("freehandRemoveStepButton"), freehandDuplicateStepButton = el("freehandDuplicateStepButton");
@@ -72,7 +74,7 @@ const stepModes = {
         resetOnNewNote: true
     }
 };
-let freehandResetOnNewNote = true, manualNotes = [], tempoSource = "manual", humanizeMs = 10, ghostProbability = 0;
+let freehandResetOnNewNote = true, manualNotes = [], tempoSource = "manual", humanizeMs = 10, ghostProbability = 0, freehandQuantize = 0;
 let isRunning = false, transportStartTime = 0, nextStep = 0, schedulerTimer = null, currentStepIndex = -1;
 let freehandRecordingActive = false, freehandRecordingPending = false, freehandRecordingStartedAt = 0, freehandRecordingDuration = 0, freehandEvents = [];
 let freehandTestPlaybackActive = false, freehandTestPlaybackPending = false, freehandTestPlaybackTimer = null, freehandTestOscillators = new Set();
@@ -254,6 +256,15 @@ async function toggleFreehandTestPlayback() {
     scheduleFreehandTestPlayback(); updateFreehandRecorderUI(); updateFreehandMetronome(true);
 }
 
+// Quantization is applied at playback only, so Off always restores the recorded timing.
+// Grid: 1/16 notes at the current tempo, anchored on the first recorded event. Low moves a step halfway to the nearest grid line, High snaps it.
+const freehandGridMs = () => 60000 / Number(el("tempo").value) / 4;
+function quantizeFreehandTime(time) {
+    if (!freehandQuantize) return time;
+    const grid = freehandGridMs();
+    return time + freehandQuantize * (Math.round(time / grid) * grid - time);
+}
+
 function scheduleFreehandTestPlayback(passStart = performance.now() + 10, passIndex = 0) {
     if (!freehandTestPlaybackActive || !freehandEvents.length) return;
     const notes = activeNotes();
@@ -262,9 +273,10 @@ function scheduleFreehandTestPlayback(passStart = performance.now() + 10, passIn
         const j = Math.floor(Math.random() * (i + 1));
         [randomQueue[i], randomQueue[j]] = [randomQueue[j], randomQueue[i]];
     }
-    const events = freehandEvents.slice();
+    const events = freehandEvents.map(e => ({ ...e, time: quantizeFreehandTime(e.time) }));
     const tail = Math.max(100, Math.min(stepDurationMs(), 500));
-    const loopDuration = Math.max(120, Math.max(freehandRecordingDuration, events[events.length - 1].time) + tail);
+    let loopDuration = Math.max(120, Math.max(freehandRecordingDuration, events[events.length - 1].time) + tail);
+    if (freehandQuantize) loopDuration = Math.ceil(loopDuration / freehandGridMs() - 1e-6) * freehandGridMs();   // keep the loop a whole number of grid cells
     events.forEach((event, idx) => {
         const nextTime = events[idx + 1] ? events[idx + 1].time : event.time + tail;
         const duration = Math.max(40, nextTime - event.time);
@@ -573,7 +585,7 @@ function updateDevices() {
 function scheduler() {
     if (!isRunning) return;
     const now = performance.now(), dur = stepDurationMs(), len = activeStepState().pattern.length;
-    const horizon = now + Math.max(100, (ghostProbability > 0 ? dur * 0.55 : 0) + humanizeMs + 40);
+    const horizon = now + Math.max(100, (ghostProbability > 0 ? ghostLeadMs() + 10 : 0) + humanizeMs + 40);
     while (transportStartTime + nextStep * dur < horizon) {
         scheduleStep(nextStep % len, transportStartTime + nextStep * dur, dur, nextStep); nextStep++;
     }
@@ -624,16 +636,40 @@ function scheduleStep(idx, schTime, dur, step) {
         return;
     }
 
-    const ghostDur = dur * 0.5;
-    const beforeTime = hitTime - ghostDur;
-    // The previous step wraps around the loop, so the first pass behaves exactly like every later pass.
-    const prevActive = pat[(idx - 1 + pat.length) % pat.length];
-    const placeBefore = mod.before < 0.5 && !prevActive && beforeTime >= performance.now() + 4;
-    const mainGate = placeBefore ? dur * 0.85 : dur * 0.38;
-    const ghostTime = placeBefore ? beforeTime : (hitTime + ghostDur);
+    // Ghost notes always sit a 1/16 note before or after the hit, whatever the step length.
+    // The slot must not overlap another active step (steps wrap around the loop, so pass 0 behaves like every later pass).
+    const g = ghostOffsetMs(), u = g / dur, ghostGate = Math.min(g * 0.75, dur * 0.45), gateU = ghostGate / dur;
+    const beforeTime = hitTime - g;
+    const slotFree = {
+        before: beforeTime >= performance.now() + 4 && ghostSlotFree(pat, idx, -u, -u + gateU),
+        after: ghostSlotFree(pat, idx, u, u + gateU)
+    };
+    const side = (mod.before < 0.5 ? ["before", "after"] : ["after", "before"]).find(s => slotFree[s]);
 
-    emitStepHit(notes, hitTime, mainGate, 1, 1);
-    emitStepHit(notes, ghostTime, ghostDur * 0.75, 0.55, 0.5);
+    if (!side) {
+        emitStepHit(notes, hitTime, dur * 0.85, 1, 1);
+        return;
+    }
+    if (side === "before") {
+        emitStepHit(notes, hitTime, dur * 0.85, 1, 1);
+        emitStepHit(notes, beforeTime, ghostGate, 0.55, 0.5);
+    } else {
+        emitStepHit(notes, hitTime, Math.min(dur * 0.85, g * 0.76), 1, 1);
+        emitStepHit(notes, hitTime + g, ghostGate, 0.55, 0.5);
+    }
+}
+
+const ghostOffsetMs = () => 60000 / Number(el("tempo").value) / 4;
+const ghostLeadMs = () => ghostProbability > 0 ? ghostOffsetMs() : 0;
+
+// A ghost slot spans [startU, endU] in steps relative to its hit; it is free when no other active step's hit overlaps it.
+function ghostSlotFree(pat, idx, startU, endU) {
+    const reach = Math.ceil(Math.max(Math.abs(startU), Math.abs(endU))) + 1;
+    for (let j = -reach; j <= reach; j++) {
+        if (j === 0 || !pat[((idx + j) % pat.length + pat.length) % pat.length]) continue;
+        if (startU < j + 0.85 && endU > j) return false;
+    }
+    return true;
 }
 
 function updateFreehandMetronome(restart = false) {
@@ -665,8 +701,7 @@ function startManualScheduler() {
     if (!activeOutput && !testPlaybackActive) { setStatus("Select a MIDI output to hear the arpeggiator.", false); return false; }
     const bpm = Number(el("tempo").value); if (!isFinite(bpm) || bpm < 20 || bpm > 300) { el("tempo").setCustomValidity("Enter tempo 20-300."); el("tempo").reportValidity(); return false; }
     el("tempo").setCustomValidity(""); isRunning = true;
-    const dur = stepDurationMs();
-    transportStartTime = performance.now() + Math.max(40, (ghostProbability > 0 ? dur * 0.55 : 0) + humanizeMs + 10);
+    transportStartTime = performance.now() + Math.max(40, (ghostProbability > 0 ? ghostLeadMs() + 10 : 0) + humanizeMs + 10);
     nextStep = 0; currentStepIndex = 0;
     nextMetronomeTime = (testPlaybackActive && metronomeOptions.play) ? transportStartTime : 0; metronomeBeat = testPlaybackActive ? 0 : 1;
     scheduler(); updateTransportUI(); return true;
@@ -727,7 +762,7 @@ function tapTempo() {
     const bpm = 60000 / (intervals.reduce((s, v) => s + v, 0) / intervals.length);
     if (!isFinite(bpm) || bpm < 20 || bpm > 300) { el("transportState").textContent = "Outside 20–300 BPM"; return; }
     el("tempo").value = bpm.toFixed(1); el("tempo").setCustomValidity("");
-    updateFreehandMetronome(true); if (isRunning) restartManualScheduler(); updateTransportUI(); log(`Tap tempo set to ${bpm.toFixed(1)} BPM.`);
+    updateFreehandMetronome(true); if (freehandQuantize) restartFreehandTestPlayback(); if (isRunning) restartManualScheduler(); updateTransportUI(); log(`Tap tempo set to ${bpm.toFixed(1)} BPM.`);
 }
 
 sequenceGrid.addEventListener("click", event => {
@@ -759,7 +794,7 @@ modeTabs.forEach((tab, idx) => {
 });
 el("tempo").addEventListener("change", () => {
     const bpm = Number(el("tempo").value); if (!isFinite(bpm) || bpm < 20 || bpm > 300) { el("tempo").setCustomValidity("Enter tempo 20-300."); el("tempo").reportValidity(); return; }
-    el("tempo").setCustomValidity(""); tapTimes = []; updateFreehandMetronome(true); if (isRunning) restartManualScheduler(); updateTransportUI();
+    el("tempo").setCustomValidity(""); tapTimes = []; updateFreehandMetronome(true); if (freehandQuantize) restartFreehandTestPlayback(); if (isRunning) restartManualScheduler(); updateTransportUI();
 });
 el("tapTempoButton").addEventListener("click", tapTempo);
 testPlaybackButton.addEventListener("click", () => freehandPanel.hidden ? toggleTestPlayback() : toggleFreehandTestPlayback());
@@ -789,7 +824,12 @@ function bindStepModeControls(modeKey, ids) {
 bindStepModeControls("advanced", { stepLengthControl: "stepLengthControl", triplets: "triplets", groupSteps: "groupSteps", resetOnNewNote: "resetOnNewNote" });
 bindStepModeControls("euclidean", { stepLengthControl: "euclideanStepLengthControl", triplets: "euclideanTriplets", resetOnNewNote: "euclideanResetOnNewNote" });
 bindKeySyncToggle("freehandResetOnNewNote", () => freehandResetOnNewNote, v => freehandResetOnNewNote = v);
-playModeSelect.addEventListener("change", () => isRunning ? restartManualScheduler() : restartExternalPattern());
+function applyPlayMode(mode) {
+    playModeSelect.value = mode; freehandPlayModeSelect.value = mode;
+    isRunning ? restartManualScheduler() : restartExternalPattern();
+}
+playModeSelect.addEventListener("change", () => applyPlayMode(playModeSelect.value));
+freehandPlayModeSelect.addEventListener("change", () => applyPlayMode(freehandPlayModeSelect.value));
 function bindSegmentedSelector(buttons, attr, onSelect) {
     buttons.forEach(b => b.addEventListener("click", () => {
         buttons.forEach(o => { const s = o === b; o.classList.toggle("selected", s); o.setAttribute("aria-pressed", String(s)); });
@@ -798,6 +838,7 @@ function bindSegmentedSelector(buttons, attr, onSelect) {
 }
 bindSegmentedSelector(humanizeButtons, "humanizeMs", v => humanizeMs = v);
 bindSegmentedSelector(ghostButtons, "ghostProb", v => ghostProbability = v);
+bindSegmentedSelector(freehandQuantizeButtons, "quantize", v => { freehandQuantize = v; restartFreehandTestPlayback(); });
 ["recalcModifiersButton", "recalcGhostButton"].forEach(id => el(id).addEventListener("click", recalculateModifiers));
 metronomeButtons.forEach(b => {
     b.addEventListener("click", () => {
