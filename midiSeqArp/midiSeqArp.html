@@ -85,7 +85,7 @@
             <section class="card card--mode" aria-label="Arpeggiator mode">
                 <h2 id="mode-title" class="card-title">SEQUENCED ARPEGIATOR</h2>
 <hr>                
-                <div class="centered-row">
+                <div class="grid grid--3 grid--3-responsive">
                     <div>
                         <label class="option-label" for="playMode">Play mode</label>
                         <select id="playMode">
@@ -96,11 +96,29 @@
                             <option value="random-mono3">Random Mono</option>
                         </select>
                     </div>
+                    <div>
+                        <label class="option-label">Humanization</label>
+                        <div id="humanizeControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Humanization">
+                            <button class="selected" type="button" data-humanize-ms="0" aria-pressed="true" title="No timing offset">0</button>
+                            <button type="button" data-humanize-ms="10" aria-pressed="false" title="±10 ms random timing offset">±10</button>
+                            <button type="button" data-humanize-ms="20" aria-pressed="false" title="±20 ms random timing offset">±20</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="option-label">Ghost notes</label>
+                        <div id="ghostControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Ghost notes probability">
+                            <button class="selected" type="button" data-ghost-prob="0" aria-pressed="true" title="0% ghost note probability">Off</button>
+                            <button type="button" data-ghost-prob="0.15" aria-pressed="false" title="15% ghost note probability">Low</button>
+                            <button type="button" data-ghost-prob="0.3" aria-pressed="false" title="30% ghost note probability">Med</button>
+                            <button type="button" data-ghost-prob="0.5" aria-pressed="false" title="50% ghost note probability">High</button>
+                            <button type="button" data-ghost-prob="0.75" aria-pressed="false" title="75% ghost note probability">Max</button>
+                        </div>
+                    </div>
                 </div>
 <hr>
                 <div class="mode-tabs" role="tablist" aria-label="Arpeggiator mode">
                     <button id="freehand-tab" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="freehand-panel" tabindex="0">FREEHAND</button>
-                    <button id="advanced-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="advanced-panel" tabindex="-1">ADVANCED</button>
+                    <button id="advanced-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="advanced-panel" tabindex="-1">STEP</button>
                     <button id="euclidean-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="euclidean-panel" tabindex="-1">EUCLIDEAN</button>
                 </div>
                 
@@ -186,14 +204,10 @@
                             </div>
                         </section>
                         <div id="sequenceGrid" class="sequence-grid" aria-label="Sequence steps"></div>
-                        <div class="sequence-shift-controls" role="group" aria-label="Shift sequence">
-                            <button id="moveStepsLeftButton" type="button" aria-label="Shift steps left" title="Shift active steps one step left; steps wrap around">&lt;&lt;</button>
-                            <button id="moveStepsRightButton" type="button" aria-label="Shift steps right" title="Shift active steps one step right; steps wrap around">&gt;&gt;</button>
-                        </div>
                     </section>
                 </section>
                 <section id="euclidean-panel" class="mode-panel euclidean-panel combined-card" role="tabpanel" aria-labelledby="euclidean-tab" tabindex="0" hidden>
-                    <section class="grid grid--3" aria-label="Euclidean parameters">
+                    <section class="grid grid--2" aria-label="Euclidean parameters">
                         <div>
                             <label class="option-label" for="euclideanSteps">Steps</label>
                             <div class="number-entry" role="group" aria-label="Euclidean steps">
@@ -208,14 +222,6 @@
                                 <input type="number" id="euclideanPulses" min="0" max="16" step="1" value="4">
                                 <button class="number-adjust-button" type="button" data-adjust-target="euclideanPulses" data-adjust-dir="-1" aria-label="Decrease Euclidean pulses">-</button>
                                 <button class="number-adjust-button" type="button" data-adjust-target="euclideanPulses" data-adjust-dir="1" aria-label="Increase Euclidean pulses">+</button>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="option-label" for="euclideanRotation">Rotation</label>
-                            <div class="number-entry" role="group" aria-label="Euclidean rotation">
-                                <input type="number" id="euclideanRotation" min="0" max="15" step="1" value="0">
-                                <button class="number-adjust-button" type="button" data-adjust-target="euclideanRotation" data-adjust-dir="-1" aria-label="Decrease Euclidean rotation">-</button>
-                                <button class="number-adjust-button" type="button" data-adjust-target="euclideanRotation" data-adjust-dir="1" aria-label="Increase Euclidean rotation">+</button>
                             </div>
                         </div>
                     </section>
@@ -280,13 +286,13 @@
                         <li>Set Number of steps from 1 to 64 with the field or -/+ buttons, and choose a Step length of 1/8 or 1/16. Triplets enables triplet timing; with Group on, steps are displayed in groups of three instead of four.</li>
                         <li>Key Sync restarts the pattern on a new MIDI note; in Freehand, it restarts the Test sequence.</li>
                         <li>Play modes: Chord plays all notes on each active step; Ascend and Descend cycle through notes by pitch; Mono Sequence shuffles notes and uses one per sequence pass; Random Mono chooses a note randomly on each active step.</li>
+                        <li>Humanization adds a random timing offset (0, ±10, or ±20 ms) to Step and Euclidean hits. Ghost notes add softer half-step subdivisions (1/32 for 1/16 steps, 1/16 for 1/8 steps) before or after active hits.</li>
                     </ul>
                 </section>
                 <section class="instructions-group">
-                    <h3>Sequence and Test</h3>
+                    <h3>Step and Test</h3>
                     <ul>
                         <li>Click a step to toggle it between active and rest. Clear turns all steps off. Group toggles visual groups of four steps, or three with Triplets enabled.</li>
-                        <li>&lt;&lt; and &gt;&gt; shift the pattern by one step, wrapping at either end.</li>
                         <li>Play starts or stops an audition through browser audio. With no MIDI input selected, it uses the entered notes and Play mode; with a MIDI input selected, it plays a C4 test tone.</li>
                         <li>Record plays a four-beat metronome count-in and downbeat cue through browser audio, then records one sequence pass. Metronome toggles clicks independently for Count-in, Record, and Play. In MIDI clock mode, recording waits for incoming clock. Press Space or play a MIDI note to activate the current step. When the pass finishes, the recorded sequence plays once; press Record again to stop early.</li>
                     </ul>
@@ -295,15 +301,15 @@
                     <h3>Freehand</h3>
                     <ul>
                         <li>Press R or Record to arm, then use Tap, Space, or a MIDI note to record an event. Press R or Stop to finish; drag timeline markers (or use Left/Right arrows) to fine-tune timing, and use - / + next to the timeline to delete or duplicate the last step.</li>
-                        <li>Play mode and Metronome are shared by both modes. Test operates on the active mode's sequence: it loops the advanced sequence or recorded freehand rhythm until stopped, using the selected manual notes or a C4 test tone when a MIDI input is selected. Clear sequence removes the freehand recording.</li>
+                        <li>Play mode and Metronome are shared by all modes. Test operates on the active mode's sequence: it loops the step, Euclidean, or recorded freehand rhythm until stopped, using the selected manual notes or a C4 test tone when a MIDI input is selected. Clear removes the freehand recording.</li>
                         <li>Record enables clicks while recording; Play enables them during Test sequence. Count-in does not add a separate count-in to Freehand recording.</li>
                     </ul>
                 </section>
                 <section class="instructions-group">
                     <h3>Euclidean</h3>
                     <ul>
-                        <li>Set Steps (1–64), Pulses (hits distributed evenly across steps), and Rotation (step offset) to generate a rhythmic pattern.</li>
-                        <li>Step length, Triplets, Key Sync, Play mode, and Test work the same as in Advanced.</li>
+                        <li>Set Steps (1–64) and Pulses (hits distributed evenly across steps) to generate a rhythmic pattern.</li>
+                        <li>Step length, Triplets, Key Sync, Play mode, Humanization, Ghost notes, and Test work the same as in Step mode.</li>
                     </ul>
                 </section>
                 <p class="instructions-note">MIDI Activity shows MIDI connection and note events. The transport status below the sequence reports playback and clock state.</p>
