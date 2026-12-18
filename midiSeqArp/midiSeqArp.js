@@ -41,10 +41,22 @@ function activateModeTab(selectedTab) {
 }
 
 let midiAccess = null, activeInput = null, activeOutput = null;
+
+// Humanization and ghost notes use per-step "modifiers" that are rolled once and replayed on every pass,
+// so the groove stays identical from loop to loop until the user recalculates it.
+//   offset: timing offset as a fraction (-1..1) of the selected humanization range
+//   ghost:  ghost note is played when this roll (0..1) is below the selected probability
+//   before: ghost note goes before the hit when this roll is below 0.5 (and there is room), otherwise after
+const MAX_PATTERN_STEPS = 64;
+function rollModifiers() {
+    return Array.from({ length: MAX_PATTERN_STEPS }, () => ({ offset: Math.random() * 2 - 1, ghost: Math.random(), before: Math.random() }));
+}
+
 const stepModes = {
     advanced: {
         grid: sequenceGrid,
         pattern: Array(16).fill(false),
+        modifiers: rollModifiers(),
         groupingEnabled: true,
         baseStepDuration: 0.25,
         tripletsEnabled: false,
@@ -53,13 +65,14 @@ const stepModes = {
     euclidean: {
         grid: euclideanGrid,
         pattern: [],
+        modifiers: rollModifiers(),
         groupingEnabled: false,
         baseStepDuration: 0.25,
         tripletsEnabled: false,
         resetOnNewNote: true
     }
 };
-let freehandResetOnNewNote = true, manualNotes = [], tempoSource = "manual", humanizeMs = 0, ghostProbability = 0;
+let freehandResetOnNewNote = true, manualNotes = [], tempoSource = "manual", humanizeMs = 10, ghostProbability = 0;
 let isRunning = false, transportStartTime = 0, nextStep = 0, schedulerTimer = null, currentStepIndex = -1;
 let freehandRecordingActive = false, freehandRecordingPending = false, freehandRecordingStartedAt = 0, freehandRecordingDuration = 0, freehandEvents = [];
 let freehandTestPlaybackActive = false, freehandTestPlaybackPending = false, freehandTestPlaybackTimer = null, freehandTestOscillators = new Set();
@@ -575,7 +588,10 @@ function scheduler() {
     schedulerTimer = window.setTimeout(scheduler, 25);
 }
 
-const humanizeOffset = () => humanizeMs ? (Math.random() * 2 - 1) * humanizeMs : 0;
+function recalculateModifiers() {
+    Object.values(stepModes).forEach(state => { state.modifiers = rollModifiers(); });
+    log("Humanization and ghost note modifiers recalculated.");
+}
 
 function emitStepHit(notes, schTime, gateMs, gainScale = 1, velocityScale = 1) {
     const safeTime = Math.max(performance.now() + 2, schTime);
@@ -596,11 +612,12 @@ function emitStepHit(notes, schTime, gateMs, gainScale = 1, velocityScale = 1) {
 }
 
 function scheduleStep(idx, schTime, dur, step) {
-    const pat = activeStepState().pattern;
+    const { pattern: pat, modifiers } = activeStepState();
     if (!pat[idx]) return;
     const notes = isManualNotesMode() || !testPlaybackActive ? notesForStep(idx, step) : [];
-    const hitTime = schTime + humanizeOffset();
-    const hasGhost = ghostProbability > 0 && Math.random() < ghostProbability;
+    const mod = modifiers[idx];
+    const hitTime = schTime + mod.offset * humanizeMs;
+    const hasGhost = ghostProbability > 0 && mod.ghost < ghostProbability;
 
     if (!hasGhost) {
         emitStepHit(notes, hitTime, dur * 0.85, 1, 1);
@@ -609,9 +626,9 @@ function scheduleStep(idx, schTime, dur, step) {
 
     const ghostDur = dur * 0.5;
     const beforeTime = hitTime - ghostDur;
-    const prevIdx = (idx - 1 + pat.length) % pat.length;
-    const prevActive = step > 0 && pat[prevIdx];
-    const placeBefore = beforeTime >= performance.now() + 4 && !prevActive && Math.random() < 0.5;
+    // The previous step wraps around the loop, so the first pass behaves exactly like every later pass.
+    const prevActive = pat[(idx - 1 + pat.length) % pat.length];
+    const placeBefore = mod.before < 0.5 && !prevActive && beforeTime >= performance.now() + 4;
     const mainGate = placeBefore ? dur * 0.85 : dur * 0.38;
     const ghostTime = placeBefore ? beforeTime : (hitTime + ghostDur);
 
@@ -781,6 +798,7 @@ function bindSegmentedSelector(buttons, attr, onSelect) {
 }
 bindSegmentedSelector(humanizeButtons, "humanizeMs", v => humanizeMs = v);
 bindSegmentedSelector(ghostButtons, "ghostProb", v => ghostProbability = v);
+el("recalcModifiersButton").addEventListener("click", recalculateModifiers);
 metronomeButtons.forEach(b => {
     b.addEventListener("click", () => {
         const opt = b.dataset.metronomeOption;

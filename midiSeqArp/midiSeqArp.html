@@ -98,10 +98,13 @@
                     </div>
                     <div>
                         <label class="option-label">Humanization</label>
-                        <div id="humanizeControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Humanization">
-                            <button class="selected" type="button" data-humanize-ms="0" aria-pressed="true" title="No timing offset">0</button>
-                            <button type="button" data-humanize-ms="10" aria-pressed="false" title="±10 ms random timing offset">±10</button>
-                            <button type="button" data-humanize-ms="20" aria-pressed="false" title="±20 ms random timing offset">±20</button>
+                        <div class="control-with-action">
+                            <div id="humanizeControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Humanization">
+                                <button class="selected" type="button" data-humanize-ms="10" aria-pressed="true" title="±10 ms random timing offset">±10</button>
+                                <button type="button" data-humanize-ms="20" aria-pressed="false" title="±20 ms random timing offset">±20</button>
+                                <button type="button" data-humanize-ms="40" aria-pressed="false" title="±40 ms random timing offset">±40</button>
+                            </div>
+                            <button id="recalcModifiersButton" class="recalc-button" type="button" aria-label="Recalculate humanization and ghost note modifiers" title="Recalculate the random timing offsets and ghost note placement">&#8635;</button>
                         </div>
                     </div>
                     <div>
@@ -286,7 +289,7 @@
                         <li>Set Number of steps from 1 to 64 with the field or -/+ buttons, and choose a Step length of 1/8 or 1/16. Triplets enables triplet timing; with Group on, steps are displayed in groups of three instead of four.</li>
                         <li>Key Sync restarts the pattern on a new MIDI note; in Freehand, it restarts the Test sequence.</li>
                         <li>Play modes: Chord plays all notes on each active step; Ascend and Descend cycle through notes by pitch; Mono Sequence shuffles notes and uses one per sequence pass; Random Mono chooses a note randomly on each active step.</li>
-                        <li>Humanization adds a random timing offset (0, ±10, or ±20 ms) to Step and Euclidean hits. Ghost notes add softer half-step subdivisions (1/32 for 1/16 steps, 1/16 for 1/8 steps) before or after active hits.</li>
+                        <li>Humanization adds a random timing offset (±10, ±20, or ±40 ms) to Step and Euclidean hits. Ghost notes add softer half-step subdivisions (1/32 for 1/16 steps, 1/16 for 1/8 steps) before or after active hits. The offsets and ghost note placement are rolled once per step and repeat on every pass; press the recalculate button (↻) next to Humanization to roll a new variation.</li>
                     </ul>
                 </section>
                 <section class="instructions-group">

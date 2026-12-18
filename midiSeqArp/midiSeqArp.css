@@ -235,6 +235,25 @@
             padding: 0 6px;
         }
 
+        .control-with-action {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .control-with-action > .segmented-control {
+            flex: 1 1 auto;
+            width: auto;
+            min-width: 0;
+        }
+
+        .recalc-button {
+            flex: 0 0 auto;
+            width: var(--control-height);
+            padding: 0;
+        }
+
         /* ===== Setup card, MIDI connection, and activity log ===== */
         .card--setup {
             display: grid;
