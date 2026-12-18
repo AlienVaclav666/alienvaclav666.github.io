@@ -798,7 +798,7 @@ function bindSegmentedSelector(buttons, attr, onSelect) {
 }
 bindSegmentedSelector(humanizeButtons, "humanizeMs", v => humanizeMs = v);
 bindSegmentedSelector(ghostButtons, "ghostProb", v => ghostProbability = v);
-el("recalcModifiersButton").addEventListener("click", recalculateModifiers);
+["recalcModifiersButton", "recalcGhostButton"].forEach(id => el(id).addEventListener("click", recalculateModifiers));
 metronomeButtons.forEach(b => {
     b.addEventListener("click", () => {
         const opt = b.dataset.metronomeOption;
