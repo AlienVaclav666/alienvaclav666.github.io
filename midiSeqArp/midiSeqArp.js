@@ -4,9 +4,11 @@ const statusDiv = el("status"), statusMessage = el("statusMessage"), setupSummar
 const midiInSelect = el("midiIn"), midiOutSelect = el("midiOut"), sequenceGrid = el("sequenceGrid"), euclideanGrid = el("euclideanGrid"), logBox = el("log");
 const sourceButtons = Array.from(document.querySelectorAll("#tempoSourceControl button"));
 const metronomeButtons = Array.from(document.querySelectorAll("#metronomeControl button"));
+const humanizeButtons = Array.from(document.querySelectorAll("#humanizeControl button"));
+const ghostButtons = Array.from(document.querySelectorAll("#ghostControl button"));
 const modeTabs = Array.from(document.querySelectorAll(".mode-tabs [role='tab']"));
 const freehandPanel = el("freehand-panel"), euclideanPanel = el("euclidean-panel"), playModeSelect = el("playMode"), testPlaybackButton = el("testPlaybackButton");
-const euclideanStepsInput = el("euclideanSteps"), euclideanPulsesInput = el("euclideanPulses"), euclideanRotationInput = el("euclideanRotation");
+const euclideanStepsInput = el("euclideanSteps"), euclideanPulsesInput = el("euclideanPulses");
 const freehandRecordButton = el("freehandRecordButton"), freehandTapButton = el("freehandTapButton"), freehandClearSequenceButton = el("freehandClearSequenceButton");
 const freehandRemoveStepButton = el("freehandRemoveStepButton"), freehandDuplicateStepButton = el("freehandDuplicateStepButton");
 const freehandRecordStatus = el("freehandRecordStatus"), freehandTimeline = el("freehandTimeline");
@@ -57,7 +59,7 @@ const stepModes = {
         resetOnNewNote: true
     }
 };
-let freehandResetOnNewNote = true, manualNotes = [], tempoSource = "manual";
+let freehandResetOnNewNote = true, manualNotes = [], tempoSource = "manual", humanizeMs = 0, ghostProbability = 0;
 let isRunning = false, transportStartTime = 0, nextStep = 0, schedulerTimer = null, currentStepIndex = -1;
 let freehandRecordingActive = false, freehandRecordingPending = false, freehandRecordingStartedAt = 0, freehandRecordingDuration = 0, freehandEvents = [];
 let freehandTestPlaybackActive = false, freehandTestPlaybackPending = false, freehandTestPlaybackTimer = null, freehandTestOscillators = new Set();
@@ -366,7 +368,6 @@ function updateEuclideanPattern(restartTransport = true) {
     euclideanStepsInput.setCustomValidity("");
     const steps = Number(euclideanStepsInput.value);
     euclideanPulsesInput.max = String(steps);
-    euclideanRotationInput.max = String(steps - 1);
 
     if (!validInteger(euclideanPulsesInput.value, 0, steps)) {
         const clamped = Math.max(0, Math.min(steps, Math.round(Number(euclideanPulsesInput.value) || 0)));
@@ -374,14 +375,8 @@ function updateEuclideanPattern(restartTransport = true) {
     }
     euclideanPulsesInput.setCustomValidity("");
 
-    if (!validInteger(euclideanRotationInput.value, 0, steps - 1)) {
-        const rawRot = Math.round(Number(euclideanRotationInput.value) || 0);
-        euclideanRotationInput.value = String(((rawRot % steps) + steps) % steps);
-    }
-    euclideanRotationInput.setCustomValidity("");
-
     const state = stepModes.euclidean;
-    state.pattern = generateEuclideanPattern(steps, Number(euclideanPulsesInput.value), Number(euclideanRotationInput.value));
+    state.pattern = generateEuclideanPattern(steps, Number(euclideanPulsesInput.value), 0);
     if (activeMode() === "euclidean") {
         if (currentStepIndex >= steps) currentStepIndex = steps - 1;
         externalStepCount %= steps;
@@ -483,12 +478,6 @@ function adjustNumberInput(id, dir) {
     i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
-function shiftPattern(dir) {
-    const state = stepModes.advanced;
-    dir > 0 ? state.pattern.unshift(state.pattern.pop()) : state.pattern.push(state.pattern.shift());
-    renderPattern(state);
-}
-
 function handleMIDIMessage(event) {
     const [status, num, vel] = event.data;
     if (status === 0xf8 || status === 0xfa || status === 0xfb || status === 0xfc) { handleMidiClockMessage(status, event.timeStamp); return; }
@@ -570,7 +559,8 @@ function updateDevices() {
 
 function scheduler() {
     if (!isRunning) return;
-    const now = performance.now(), horizon = now + 50, dur = stepDurationMs(), len = activeStepState().pattern.length;
+    const now = performance.now(), dur = stepDurationMs(), len = activeStepState().pattern.length;
+    const horizon = now + Math.max(100, (ghostProbability > 0 ? dur * 0.55 : 0) + humanizeMs + 40);
     while (transportStartTime + nextStep * dur < horizon) {
         scheduleStep(nextStep % len, transportStartTime + nextStep * dur, dur, nextStep); nextStep++;
     }
@@ -585,19 +575,48 @@ function scheduler() {
     schedulerTimer = window.setTimeout(scheduler, 25);
 }
 
-function scheduleStep(idx, schTime, dur, step) {
-    if (!activeStepState().pattern[idx]) return;
+const humanizeOffset = () => humanizeMs ? (Math.random() * 2 - 1) * humanizeMs : 0;
+
+function emitStepHit(notes, schTime, gateMs, gainScale = 1, velocityScale = 1) {
+    const safeTime = Math.max(performance.now() + 2, schTime);
     if (testPlaybackActive) {
-        if (isManualNotesMode()) notesForStep(idx, step).forEach(n => playFreq(440 * Math.pow(2, (n.number - 69) / 12), schTime, dur * 0.85, activeTestOscillators));
-        else playFreq(261.63, schTime, dur * 0.85, activeTestOscillators);
+        const gain = 0.16 * gainScale;
+        if (isManualNotesMode()) notes.forEach(n => playFreq(440 * Math.pow(2, (n.number - 69) / 12), safeTime, gateMs, activeTestOscillators, gain));
+        else playFreq(261.63, safeTime, gateMs, activeTestOscillators, gain);
     } else if (activeOutput) {
-        const tok = ++noteToken, off = schTime + dur * 0.85;
-        notesForStep(idx, step).forEach(n => {
-            activeOutput.send([0x90 | n.channel, n.number, n.velocity], schTime); activeOutput.send([0x80 | n.channel, n.number, 0], off);
+        notes.forEach(n => {
+            const tok = ++noteToken, off = safeTime + gateMs;
+            const vel = Math.max(1, Math.min(127, Math.round(n.velocity * velocityScale)));
+            activeOutput.send([0x90 | n.channel, n.number, vel], safeTime);
+            activeOutput.send([0x80 | n.channel, n.number, 0], off);
             const timer = window.setTimeout(() => activeOutputNotes.delete(tok), Math.max(0, off - performance.now()) + 20);
             activeOutputNotes.set(tok, { ...n, timer });
         });
     }
+}
+
+function scheduleStep(idx, schTime, dur, step) {
+    const pat = activeStepState().pattern;
+    if (!pat[idx]) return;
+    const notes = isManualNotesMode() || !testPlaybackActive ? notesForStep(idx, step) : [];
+    const hitTime = schTime + humanizeOffset();
+    const hasGhost = ghostProbability > 0 && Math.random() < ghostProbability;
+
+    if (!hasGhost) {
+        emitStepHit(notes, hitTime, dur * 0.85, 1, 1);
+        return;
+    }
+
+    const ghostDur = dur * 0.5;
+    const beforeTime = hitTime - ghostDur;
+    const prevIdx = (idx - 1 + pat.length) % pat.length;
+    const prevActive = step > 0 && pat[prevIdx];
+    const placeBefore = beforeTime >= performance.now() + 4 && !prevActive && Math.random() < 0.5;
+    const mainGate = placeBefore ? dur * 0.85 : dur * 0.38;
+    const ghostTime = placeBefore ? beforeTime : (hitTime + ghostDur);
+
+    emitStepHit(notes, hitTime, mainGate, 1, 1);
+    emitStepHit(notes, ghostTime, ghostDur * 0.75, 0.55, 0.5);
 }
 
 function updateFreehandMetronome(restart = false) {
@@ -628,7 +647,10 @@ function startManualScheduler() {
     if (tempoSource !== "manual" || (!activeNotes().length && !testPlaybackActive) || isRunning) return false;
     if (!activeOutput && !testPlaybackActive) { setStatus("Select a MIDI output to hear the arpeggiator.", false); return false; }
     const bpm = Number(el("tempo").value); if (!isFinite(bpm) || bpm < 20 || bpm > 300) { el("tempo").setCustomValidity("Enter tempo 20-300."); el("tempo").reportValidity(); return false; }
-    el("tempo").setCustomValidity(""); isRunning = true; transportStartTime = performance.now() + 40; nextStep = 0; currentStepIndex = 0;
+    el("tempo").setCustomValidity(""); isRunning = true;
+    const dur = stepDurationMs();
+    transportStartTime = performance.now() + Math.max(40, (ghostProbability > 0 ? dur * 0.55 : 0) + humanizeMs + 10);
+    nextStep = 0; currentStepIndex = 0;
     nextMetronomeTime = (testPlaybackActive && metronomeOptions.play) ? transportStartTime : 0; metronomeBeat = testPlaybackActive ? 0 : 1;
     scheduler(); updateTransportUI(); return true;
 }
@@ -650,12 +672,12 @@ async function prepareTestAudio() {
     if (wasCold) await new Promise(resolve => window.setTimeout(resolve, 40));
 }
 
-function playFreq(freq, schTime, durMs, oscSet) {
+function playFreq(freq, schTime, durMs, oscSet, peakGain = 0.16) {
     if (!testAudioContext || testAudioContext.state !== "running") return;
     const osc = testAudioContext.createOscillator(), gain = testAudioContext.createGain();
     const start = testAudioContext.currentTime + Math.max(0.005, (schTime - performance.now()) / 1000), dur = Math.max(0.025, durMs / 1000);
     osc.type = "sine"; osc.frequency.setValueAtTime(freq, start); gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(0.16, start + 0.01); gain.gain.setValueAtTime(0.16, start + Math.max(0.02, dur - 0.02)); gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    gain.gain.exponentialRampToValueAtTime(peakGain, start + 0.01); gain.gain.setValueAtTime(peakGain, start + Math.max(0.02, dur - 0.02)); gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
     osc.connect(gain); gain.connect(testAudioContext.destination);
     osc.onended = () => { oscSet.delete(osc); osc.disconnect(); gain.disconnect(); };
     oscSet.add(osc); osc.start(start); osc.stop(start + dur);
@@ -701,7 +723,7 @@ sequenceGrid.addEventListener("click", event => {
 document.querySelectorAll("[data-adjust-target]").forEach(btn => {
     btn.addEventListener("click", () => adjustNumberInput(btn.dataset.adjustTarget, Number(btn.dataset.adjustDir)));
 });
-[euclideanStepsInput, euclideanPulsesInput, euclideanRotationInput].forEach(input => {
+[euclideanStepsInput, euclideanPulsesInput].forEach(input => {
     input.addEventListener("change", () => updateEuclideanPattern());
 });
 
@@ -710,8 +732,6 @@ el("decreaseTempoButton").addEventListener("click", () => adjustNumberInput("tem
 el("increaseTempoButton").addEventListener("click", () => adjustNumberInput("tempo", 1));
 el("decreaseStepCountButton").addEventListener("click", () => adjustNumberInput("stepCount", -1));
 el("increaseStepCountButton").addEventListener("click", () => adjustNumberInput("stepCount", 1));
-el("moveStepsRightButton").addEventListener("click", () => shiftPattern(1));
-el("moveStepsLeftButton").addEventListener("click", () => shiftPattern(-1));
 el("tempo").addEventListener("input", () => { const bpm = Number(el("tempo").value); if (isFinite(bpm) && bpm >= 20 && bpm <= 300) el("tempo").setCustomValidity(""); });
 modeTabs.forEach((tab, idx) => {
     tab.addEventListener("click", () => activateModeTab(tab));
@@ -753,6 +773,14 @@ bindStepModeControls("advanced", { stepLengthControl: "stepLengthControl", tripl
 bindStepModeControls("euclidean", { stepLengthControl: "euclideanStepLengthControl", triplets: "euclideanTriplets", resetOnNewNote: "euclideanResetOnNewNote" });
 bindKeySyncToggle("freehandResetOnNewNote", () => freehandResetOnNewNote, v => freehandResetOnNewNote = v);
 playModeSelect.addEventListener("change", () => isRunning ? restartManualScheduler() : restartExternalPattern());
+function bindSegmentedSelector(buttons, attr, onSelect) {
+    buttons.forEach(b => b.addEventListener("click", () => {
+        buttons.forEach(o => { const s = o === b; o.classList.toggle("selected", s); o.setAttribute("aria-pressed", String(s)); });
+        onSelect(Number(b.dataset[attr]));
+    }));
+}
+bindSegmentedSelector(humanizeButtons, "humanizeMs", v => humanizeMs = v);
+bindSegmentedSelector(ghostButtons, "ghostProb", v => ghostProbability = v);
 metronomeButtons.forEach(b => {
     b.addEventListener("click", () => {
         const opt = b.dataset.metronomeOption;

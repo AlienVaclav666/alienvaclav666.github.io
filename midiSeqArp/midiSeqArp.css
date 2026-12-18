@@ -104,17 +104,9 @@
         .grid > h2 { margin-bottom: 0; }
         .grid label { margin-top: 0; }
 
-        .centered-row {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(60%, 40%) minmax(0, 1fr);
-            align-items: center;
-            width: 100%;
+        .grid--3-responsive {
+            align-items: start;
             margin-bottom: var(--control-row-gap);
-        }
-
-        .centered-row > * {
-            grid-column: 2;
-            min-width: 0;
         }
 
         /* ===== Form controls and generic UI ===== */
@@ -670,21 +662,6 @@
         .sequence-grid--readonly .pattern-step { cursor: default; }
         .sequence-grid--readonly .pattern-step:hover:not(:disabled) { filter: none; }
 
-        .sequence-shift-controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            width: 100%;
-            margin-top: var(--control-row-gap);
-        }
-
-        .sequence-shift-controls button {
-            flex: 0 0 clamp(48px, 10%, 100px);
-            min-width: 0;
-            white-space: nowrap;
-        }
-
         /* ===== Collapsible cards & instructions ===== */
         .card-toggle {
             position: relative;
@@ -771,7 +748,6 @@
             .mode-tab { font-size: 0.85rem; padding: 0 6px; }
             .setup-controls { grid-template-columns: minmax(0, 1fr); }
             .advanced-settings-controls { grid-template-columns: minmax(0, 1fr); }
-            #euclidean-panel > .grid--3 { grid-template-columns: minmax(0, 1fr); }
             .sequence-grid { gap: 12px 8px; }
             .step-group { gap: 2px; }
             #stepLengthControl button,
@@ -779,6 +755,10 @@
                 padding-right: 6px;
                 padding-left: 6px;
             }
+        }
+
+        @media (max-width: 760px) {
+            .grid--3-responsive { grid-template-columns: minmax(0, 1fr); }
         }
 
         @media (max-width: 600px) {
