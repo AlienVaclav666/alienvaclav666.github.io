@@ -1,122 +1,112 @@
-# 🎛️ Hybrid MIDI Groovebox, 4-Track Looper & DJ Mixer (Architecture V2.1)
+HYBRID MIDI GROOVEBOX, 4-TRACK LOOPER & DJ MIXER (ARCHITECTURE V2.2)
 
-A standalone, cross-platform modular audio engine built in **Pure Data (Pd) Vanilla** utilizing **Mutable Instruments Plaits** (`else/plaits~`) C++ DSP models. Designed for low-latency live performance on single-board computers (Raspberry Pi OS), mobile environments (`libpd` for Android/iOS), web browsers (`WebPd`), and desktop workstations (Windows/macOS).
+A standalone, cross-platform modular audio engine built in Pure Data (Pd) Vanilla utilizing Mutable Instruments Plaits (else/plaits~) C++ DSP models. Designed for low-latency live performance on single-board computers (Raspberry Pi OS), mobile environments (libpd for Android/iOS), web browsers (WebPd), and desktop workstations (Windows/macOS).
 
----
+======================================================================
+1. SYSTEM ARCHITECTURE & SIGNAL FLOW
+======================================================================
 
-## 🏗️ System Architecture & Signal Flow
+All modules communicate via wireless audio (throw~/catch~, s~/r~) and control (s/r) buses, decoupling the DSP audio core from any hardware controller or visual UI layer.
 
-All modules communicate via wireless audio (`[throw~]`/`[catch~]`, `[s~]`/`[r~]`) and control (`[s]`/`[r]`) buses, decoupling the DSP audio core from any hardware controller or visual UI layer.
+Signal Chain Overview:
+1. Control Layer (MIDI / UI) sends Notes, CC, Program Change, and TAP Tempo into [clock_core.pd], [main.pd], and [preset_core.pd].
+2. [clock_core.pd] broadcasts floating-point BPM (gbox_bpm), beat pulses (gbox_beat), and bar triggers (gbox_bar) to the looper, LFOs, and FX rack.
+3. [main.pd] routes incoming MIDI messages to [clone voice 32], handling note-splitting for percussion, legato logic for mono/poly synths, and 8-voice polyphonic allocation.
+4. [preset_core.pd] tracks parameter states and handles Save/Recall operations across persistent text files (drum_kits.txt and synth_presets.txt).
+5. [clone voice 32] outputs summed live audio to [looper_core.pd] and directly to [mixer_core.pd].
+6. [looper_core.pd] records bar-quantized loops into 4 tracks (with Overdub/Replace and selectable inputs) and outputs two summed stereo pairs: Deck A (Tracks 1+2) and Deck B (Tracks 3+4).
+7. [mixer_core.pd] blends Deck A and Deck B via Crossfader, mixes Live Synths and Microphone directly to the master bus, routes Aux FX sends to [fx_core.pd], and applies a bipolar Master Sweep Filter before [dac~].
 
+======================================================================
+2. MODULAR FILE STRUCTURE
+======================================================================
 
-                     ┌─────────────────────────────────────────┐
-                     │         CONTROL LAYER (MIDI / UI)       │
-                     └────────────────────┬────────────────────┘
-                                          │
-        ┌─────────────────────────────────┼─────────────────────────────────┐
-        │                                 ▼                                 │
-        │                   ┌───────────────────────────┐                   │
-        │                   │      [clock_core.pd]      │                   │
-        │                   │ Float BPM + TAP Tempo     │                   │
-        │                   │ Broadcasts: gbox_bpm/bar  │                   │
-        │                   └─────────────┬─────────────┘                   │
-        │                                 │ (Sync Pulses)                   │
-        ▼                                 ▼                                 ▼
-┌─────────────────┐               ┌─────────────────┐               ┌─────────────────┐
-│    [main.pd]    │               │[looper_core.pd] │               │  [fx_core.pd]   │
-│  MIDI Router    │               │ 4-Track Buffers │               │ Synced Delay +  │
-│  & Voice Alloc  │               │ Bar-Quantized   │               │ Freeverb Engine │
-└────────┬────────┘               │ Overdub/Replace │               └────────▲────────┘
-         │                        └────────▲────────┘                        │
-         ▼                                 │                                 │
-┌─────────────────┐                        │ (Track 1+2 / 3+4 Pairs)         │ (Aux Send/
-│[clone voice 32] │                        ▼                                 │  Return)
-│ 16x Mono Plaits │──────────────►┌─────────────────┐◄───────────────────────┘
-│  8x Poly A      │ (Live Bus)    │ [mixer_core.pd] │
-│  8x Poly B      │──────────────►│ Deck A / Deck B │───► [dac~] Stereo Master Out
-└─────────────────┘               │ Crossfader + Mic│
-                                  └─────────────────┘
+Keep all 7 files inside the same project directory and launch main.pd:
 
----
+1. main.pd: Master MIDI router, legato processor, voice allocator ([clone voice 32]), and module loader.
+2. voice.pd: Single Plaits synthesis instance featuring velocity-sensitive LPG, custom Attack envelope, tempo-syncable LFO, 7-mode analog drift simulator, and [switch~] DSP auto-sleep.
+3. clock_core.pd: Central metronome generating floating-point BPM (gbox_bpm), beat pulses (gbox_beat), and measure triggers (gbox_bar) with TAP Tempo.
+4. preset_core.pd: Central memory manager storing 10 full 8-voice Drum Kits and 4 presets per melodic/poly synthesizer with automatic disk persistence.
+5. looper_core.pd: 4-track bar-quantized audio recorder supporting Overdub/Replace modes, selectable input routing (any synth zone or mic), and pair summing (Tracks 1+2 and Tracks 3+4).
+6. mixer_core.pd: 4-channel DJ performance console (Deck A, Deck B, Live Synths, Microphone) with crossfader, 2-band EQs, Aux FX sends, and bipolar Master Filter Sweep.
+7. fx_core.pd: Wireless auxiliary effects rack providing a BPM-synced feedback delay and stereo reverb.
 
-## 📂 Modular File Structure
+======================================================================
+3. 32-VOICE SYNTHESIS MATRIX ([clone voice 32])
+======================================================================
 
-Keep all **6 files** inside the same project directory and launch **`main.pd`**:
+The 32 independent Plaits engines are strictly isolated into four performance zones:
 
-1. **`main.pd`**: Master MIDI router, voice allocator (`[clone voice 32]`), and module loader.
-2. **`voice.pd`**: Single Plaits synthesis instance featuring velocity-sensitive LPG, custom Attack envelope, tempo-syncable LFO, 7-mode analog drift simulator, and `[switch~]` DSP auto-sleep.
-3. **`clock_core.pd`**: Central metronome generating floating-point BPM (`gbox_bpm`), beat pulses (`gbox_beat`), and measure triggers (`gbox_bar`) with TAP Tempo.
-4. **`looper_core.pd`**: 4-track bar-quantized audio recorder supporting Overdub/Replace modes, selectable input routing, and stereo pair summing (Tracks 1+2 and Tracks 3+4).
-5. **`mixer_core.pd`**: 4-channel DJ performance console (Deck A, Deck B, Live Synths, Microphone) with crossfader, 2-band EQs, Aux FX sends, and bipolar Master Filter Sweep.
-6. **`fx_core.pd`**: Wireless auxiliary effects rack providing a BPM-synced feedback delay and stereo reverb.
+- Percussion Bank (Voice IDs 0 - 7):
+  MIDI Channel 1. Note-split across MIDI Notes 36 - 43. Each of the 8 drum voices uses isolated per-voice CC parameter addresses so every drum sounds completely distinct.
+- Mono Melodic Synths (Voice IDs 8 - 15):
+  MIDI Channels 2 - 9 (1 voice per MIDI channel). Supports true legato (overlapping notes update pitch without re-triggering the LPG envelope).
+- Polyphonic Synth A (Voice IDs 16 - 23):
+  MIDI Channel 15. Identical 8-voice [poly 8 1] architecture with legato/note-off protection. Supports any Plaits synthesis engine (including Model 6 Chord Generator).
+- Polyphonic Synth B (Voice IDs 24 - 31):
+  MIDI Channel 16. Identical 8-voice [poly 8 1] architecture with legato/note-off protection for two-handed polyphonic playing.
 
----
+Per-Voice DSP Features (voice.pd):
+- Velocity-Sensitive LPG + Attack: Incoming note velocity (0-127 scaled to 0.0-1.0) drives the Plaits trigger input, naturally darkening quiet notes via the virtual vactrol Low Pass Gate. Extended with a [line~] Attack stage.
+- LFO Matrix: Independent LFO per voice (Sine, Triangle, Sawtooth, Sample & Hold) routable to Pitch, Harmonics, Timbre, or Morph, with Free (Hz) or Clock-Synced rhythmic divisions.
+- 7-Mode Analog Drift Simulator:
+  Mode 0: Bypass (digital precision).
+  Modes 1 - 3: Per-trigger stepped random variations in pitch and timbre (subtle to worn-out vintage).
+  Modes 4 - 6: Continuous thermal/voltage Brownian noise modulation (slow warm-up to unstable power supply).
+- CPU Optimization ([switch~]): Each voice automatically powers down its DSP processing after its Attack + Decay envelope finishes, reducing idle CPU usage to near 0%.
 
-## 🎹 32-Voice Synthesis Matrix (`[clone voice 32]`)
+======================================================================
+4. PRESET & DRUM KIT SYSTEM (preset_core.pd)
+======================================================================
 
-The 32 independent Plaits engines are strictly isolated into three performance zones:
+Stores 12 parameters per voice: model, harmonics, timbre, morph, decay, resonance, att (LPG Attack), lfo_shape, lfo_rate, lfo_amt, lfo_sync, drift.
 
-| Zone | Voice IDs | MIDI Channel | Allocation Behavior | Intended Use |
-| **Percussion Bank (8x)** | `0 - 7` | **Channel 1** | Note-split (MIDI Notes `36 - 43`) | Individual drum synthesis models with isolated per-voice CC parameters |
-| **Mono Melodic (8x)** | `8 - 15` | **Channels 2 - 9** | 1 voice per MIDI channel (Legato) | Independent monophonic basslines, leads, and acid sequences |
-| **Polyphonic Synth A** | `16 - 23` | **Channel 15** | 8-voice `[poly 8 1]` allocator | Defaulted to Plaits Model 6 (Chord Generator) or lush pads |
-| **Polyphonic Synth B** | `24 - 31` | **Channel 16** | 8-voice `[poly 8 1]` allocator | Traditional two-handed polyphonic keyboard playing |
+- Drum Kits (MIDI Channel 1, Voices 0 - 7):
+  10 full Drum Kits (Slots 0 - 9). Each kit stores all 96 parameters across all 8 drum voices simultaneously. Saved to disk as drum_kits.txt.
+- Synthesizer Presets (MIDI Channels 2 - 9, 15, 16):
+  4 presets (Slots 0 - 3) per synthesizer (10 synths x 4 presets = 40 total presets). Saved to disk as synth_presets.txt.
+- Recall & Save Logic:
+  Recall via MIDI Program Change (PC 0-9 on Ch 1; PC 0-3 on Ch 2-9, 15, 16) or dedicated CC buttons (CC 114-123).
+  Hold Store Shift button (CC 118 = 127) + press any Preset/Kit slot to overwrite RAM and save immediately to disk.
 
-### Per-Voice DSP Features (`voice.pd`)
-* **Velocity-Sensitive LPG + Attack:** Incoming note velocity (`0–127` scaled to `0.0–1.0`) drives the Plaits trigger input, naturally darkening quiet notes via the virtual vactrol Low Pass Gate. Extended with a `[line~]` Attack stage.
-* **LFO Matrix:** Each voice contains an independent LFO (Sine, Triangle, Sawtooth, Sample & Hold) routable to Pitch, Harmonics, Timbre, or Morph, with Free (Hz) or Clock-Synced rhythmic divisions.
-* **7-Mode Analog Drift Simulator:**
-  * `0`: Bypass (digital precision).
-  * `1 - 3`: Per-trigger stepped random variations in pitch and timbre (subtle to worn-out vintage).
-  * `4 - 6`: Continuous thermal/voltage Brownian noise modulation (slow warm-up to unstable power supply).
-* **CPU Optimization (`[switch~]`):** Each voice automatically powers down its DSP processing after its Attack + Decay envelope finishes, reducing idle CPU usage to near 0%.
+======================================================================
+5. COMPLETE MIDI CONTROL SPECIFICATION
+======================================================================
 
----
+Central Clock & Effects (clock_core.pd & fx_core.pd):
+- CC 100: Master BPM Coarse (60.0 to 180.0 BPM)
+- CC 101: Master BPM Fine Tune (+/- 2.0 BPM float precision)
+- CC 102: TAP Tempo (Value 127 taps tempo interval)
+- CC 110: Delay Feedback (0% to 85%)
+- CC 111: Delay Wet Level (0.0 to 1.0)
+- CC 112: Reverb Room Size (0.0 to 1.0)
+- CC 113: Reverb Wet Level (0.0 to 1.0)
 
-## 🎛️ Complete MIDI Control Specification
+4-Track Quantized Looper (looper_core.pd):
+Recording arms on button press and automatically starts/stops on the nearest full measure boundary (gbox_bar).
+- Track 1: Record/Overdub = CC 20 | Length (0=1 Bar, 1=2 Bars, 2=4 Bars) = CC 30 | Input Select = CC 34 | Mode (Replace/Overdub) = CC 38 -> Routed to Deck A
+- Track 2: Record/Overdub = CC 21 | Length = CC 31 | Input Select = CC 35 | Mode = CC 39 -> Routed to Deck A
+- Track 3: Record/Overdub = CC 22 | Length = CC 32 | Input Select = CC 36 | Mode = CC 41 -> Routed to Deck B
+- Track 4: Record/Overdub = CC 23 | Length = CC 33 | Input Select = CC 37 | Mode = CC 42 -> Routed to Deck B
 
-### 1. Central Clock & Effects (`clock_core.pd` & `fx_core.pd`)
+4-Channel DJ Performance Mixer (mixer_core.pd):
+- Deck A (Looper Tracks 1 + 2): Gain = CC 50 | EQ Low = CC 51 | Level = CC 52 | Aux FX Send = CC 53 -> Crossfader Left (0)
+- Deck B (Looper Tracks 3 + 4): Gain = CC 54 | EQ Low = CC 55 | Level = CC 56 | Aux FX Send = CC 57 -> Crossfader Right (127)
+- Live Synths (Real-time Mono + Poly A/B): Gain = CC 70 | EQ Low = CC 71 | Level = CC 73 | Aux FX Send = CC 74 -> Bypasses Crossfader (Direct to Master)
+- Microphone (Hardware adc~ 1): Gain = CC 60 | EQ Low = CC 61 | Level = CC 63 | Aux FX Send = CC 64 -> Bypasses Crossfader (Direct to Master)
+- DJ Crossfader: CC 45 (Blends smoothly between Deck A and Deck B)
+- Bipolar Master Sweep Filter: CC 40 (0-63 = Low-Pass Filter sweep, 64 = Neutral Bypass, 65-127 = High-Pass Filter sweep)
 
-| Parameter | MIDI CC | Range / Behavior |
-| **Master BPM Coarse** | **CC 100** | `60.0` to `180.0` BPM |
-| **Master BPM Fine Tune** | **CC 101** | `±2.0` BPM (float precision) |
-| **TAP Tempo** | **CC 102** | Value `127` taps tempo interval |
-| **Delay Feedback** | **CC 110** | `0%` to `85%` |
-| **Delay Wet Level** | **CC 111** | `0.0` to `1.0` |
-| **Reverb Room Size** | **CC 112** | `0.0` to `1.0` |
-| **Reverb Wet Level** | **CC 113** | `0.0` to `1.0` |
+======================================================================
+6. SETUP & DEPLOYMENT
+======================================================================
 
-### 2. 4-Track Quantized Looper (`looper_core.pd`)
-Recording arms on button press and automatically starts/stops on the nearest full measure boundary (`gbox_bar`).
+Desktop Prototyping (Windows / macOS / Linux):
+1. Install Pure Data Vanilla (v0.55+).
+2. Open Help -> Find Externals, search for "else", and install the package (provides else/plaits~ and else/freeverb~).
+3. On Windows, install ASIO4ALL and select ASIO in Media -> Audio Settings for low-latency performance.
+4. Open main.pd and enable the DSP checkbox.
 
-| Track | Record / Overdub Gate | Loop Length (`0`=1 Bar, `1`=2 Bars, `2`=4 Bars) | Output Bus Assignment |
-| **Track 1** | **CC 20** | **CC 30** | Summed to **Deck A** (Mixer Ch 1) |
-| **Track 2** | **CC 21** | **CC 31** | Summed to **Deck A** (Mixer Ch 1) |
-| **Track 3** | **CC 22** | **CC 32** | Summed to **Deck B** (Mixer Ch 2) |
-| **Track 4** | **CC 23** | **CC 33** | Summed to **Deck B** (Mixer Ch 2) |
-
-### 3. 4-Channel DJ Performance Mixer (`mixer_core.pd`)
-
-| Channel Strip | Input Source | Gain | EQ Low | Level Fader | Aux FX Send | Crossfader Routing |
-| **Deck A** | Looper Tracks 1 + 2 | **CC 50** | **CC 51** | **CC 52** | **CC 53** | Crossfader Left (`0`) |
-| **Deck B** | Looper Tracks 3 + 4 | **CC 54** | **CC 55** | **CC 56** | **CC 57** | Crossfader Right (`127`) |
-| **Live Synths** | Real-time Mono + Poly A/B | **CC 70** | **CC 71** | **CC 73** | **CC 74** | Bypasses Crossfader (Direct to Master) |
-| **Microphone** | Hardware Input (`adc~ 1`) | **CC 60** | **CC 61** | **CC 63** | **CC 64** | Bypasses Crossfader (Direct to Master) |
-
-* **DJ Crossfader:** **CC 45** (Blends smoothly between Deck A and Deck B).
-* **Bipolar Master Sweep Filter:** **CC 40** (`0–63` = Low-Pass Filter sweep, `64` = Neutral Bypass, `65–127` = High-Pass Filter sweep).
-
----
-
-## 🚀 Setup & Deployment
-
-### Desktop Prototyping (Windows / macOS / Linux)
-1. Install **Pure Data Vanilla** (v0.55+).
-2. Open **Help -> Find Externals**, search for **`else`**, and install the package (provides `else/plaits~` and `else/freeverb~`).
-3. On Windows, install **ASIO4ALL** and select **ASIO** in **Media -> Audio Settings** for low-latency performance.
-4. Open **`main.pd`** and enable the **DSP** checkbox.
-
-### Headless Embedded Execution (Raspberry Pi OS)
-```bash
+Headless Embedded Execution (Raspberry Pi OS):
 sudo apt-get update && sudo apt-get install puredata pd-else -y
 pd -nogui -rt -audiobuf 5 -alsamidi /path/to/project/main.pd &
