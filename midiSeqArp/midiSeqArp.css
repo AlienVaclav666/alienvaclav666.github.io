@@ -237,6 +237,7 @@
 
         .control-with-action {
             display: flex;
+            flex-wrap: nowrap;
             align-items: center;
             gap: 4px;
             min-width: 0;
