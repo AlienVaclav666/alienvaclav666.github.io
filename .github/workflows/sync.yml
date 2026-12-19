@@ -1,21 +1,22 @@
-name: Sync to alienvaclav666.hithub.io
+name: Sync to alienvaclav666.github.io
 
 on:
   push:
     branches:
       - main
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Pobranie kodu z Repozytorium A
-        uses: actions/checkout@v4
+      - name: checkout liveBox
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - name: Wypchnięcie zmian do Repozytorium B
+      - name: push to *github.io
         env:
           TOKEN: ${{ secrets.DEST_REPO_TOKEN }}
         run: |
-          git remote add destination https://x-access-token:${TOKEN}@https://github.com/AlienVaclav666/alienvaclav666.github.io
+          git remote add destination https://x-access-token:${TOKEN}@https://github.com
           git push destination main --force
