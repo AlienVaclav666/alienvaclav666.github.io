@@ -20,5 +20,9 @@ jobs:
           TOKEN: ${{ secrets.DEST_REPO_TOKEN }}
           DEST_REPO: "AlienVaclav666/alienvaclav666.github.io.git"
         run: |
-          git remote add destination https://x-access-token:${TOKEN}@github.com/${DEST_REPO}
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git rm -rf .github
+          git commit -m "Remove workflow before sync"
+          git remote add destination "https://x-access-token:${TOKEN}@github.com/${DEST_REPO}"
           git push destination main --force
