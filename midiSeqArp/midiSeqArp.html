@@ -109,12 +109,13 @@
                     </div>
                     <div>
                         <label class="option-label">Ghost notes</label>
-                        <div id="ghostControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Ghost notes probability">
-                            <button class="selected" type="button" data-ghost-prob="0" aria-pressed="true" title="0% ghost note probability">Off</button>
-                            <button type="button" data-ghost-prob="0.15" aria-pressed="false" title="15% ghost note probability">Low</button>
-                            <button type="button" data-ghost-prob="0.3" aria-pressed="false" title="30% ghost note probability">Med</button>
-                            <button type="button" data-ghost-prob="0.5" aria-pressed="false" title="50% ghost note probability">High</button>
-                            <button type="button" data-ghost-prob="0.75" aria-pressed="false" title="75% ghost note probability">Max</button>
+                        <div class="control-with-action">
+                            <div id="ghostControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Ghost notes probability">
+                                <button class="selected" type="button" data-ghost-prob="0" aria-pressed="true" title="No ghost notes">Off</button>
+                                <button type="button" data-ghost-prob="0.25" aria-pressed="false" title="25% ghost note probability">25%</button>
+                                <button type="button" data-ghost-prob="0.5" aria-pressed="false" title="50% ghost note probability">50%</button>
+                            </div>
+                            <button id="recalcGhostButton" class="recalc-button" type="button" aria-label="Recalculate humanization and ghost note modifiers" title="Recalculate the random timing offsets and ghost note placement">&#8635;</button>
                         </div>
                     </div>
                 </div>
@@ -143,6 +144,27 @@
                             <div class="arpeggiator-option">
                                 <label class="option-label">Reset</label>
                                 <button id="freehandResetOnNewNote" class="toggle-button" type="button" aria-pressed="true">Key Sync</button>
+                            </div>
+                        </div>
+                        <br>
+                        <div class="grid grid--2 grid--start">
+                            <div>
+                                <label class="option-label" for="freehandPlayMode">Play mode</label>
+                                <select id="freehandPlayMode">
+                                    <option value="chord">Chord</option>
+                                    <option value="ascend">Ascend</option>
+                                    <option value="descend">Descend</option>
+                                    <option value="random-mono1">Mono Sequence</option>
+                                    <option value="random-mono3">Random Mono</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="option-label">Quantize</label>
+                                <div id="freehandQuantizeControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Freehand step quantization">
+                                    <button class="selected" type="button" data-quantize="0" aria-pressed="true" title="Play the steps exactly as recorded">Off</button>
+                                    <button type="button" data-quantize="0.5" aria-pressed="false" title="Move each step halfway to the nearest 1/16 grid line">Low</button>
+                                    <button type="button" data-quantize="1" aria-pressed="false" title="Snap each step to the nearest 1/16 grid line">High</button>
+                                </div>
                             </div>
                         </div>
                         <br>
@@ -289,7 +311,7 @@
                         <li>Set Number of steps from 1 to 64 with the field or -/+ buttons, and choose a Step length of 1/8 or 1/16. Triplets enables triplet timing; with Group on, steps are displayed in groups of three instead of four.</li>
                         <li>Key Sync restarts the pattern on a new MIDI note; in Freehand, it restarts the Test sequence.</li>
                         <li>Play modes: Chord plays all notes on each active step; Ascend and Descend cycle through notes by pitch; Mono Sequence shuffles notes and uses one per sequence pass; Random Mono chooses a note randomly on each active step.</li>
-                        <li>Humanization adds a random timing offset (±10, ±20, or ±40 ms) to Step and Euclidean hits. Ghost notes add softer half-step subdivisions (1/32 for 1/16 steps, 1/16 for 1/8 steps) before or after active hits. The offsets and ghost note placement are rolled once per step and repeat on every pass; press the recalculate button (↻) next to Humanization to roll a new variation.</li>
+                        <li>Humanization adds a random timing offset (±10, ±20, or ±40 ms) to Step and Euclidean hits. Ghost notes add a softer repeat of the hit one 1/16 note before or after it, only where that spot is not taken by another active step. The offsets and ghost note placement are rolled once per step and repeat on every pass; press the recalculate button (↻) next to Humanization or Ghost notes to roll a new variation. Ghost notes can be Off, 25%, or 50% likely per hit.</li>
                     </ul>
                 </section>
                 <section class="instructions-group">
@@ -304,7 +326,7 @@
                     <h3>Freehand</h3>
                     <ul>
                         <li>Press R or Record to arm, then use Tap, Space, or a MIDI note to record an event. Press R or Stop to finish; drag timeline markers (or use Left/Right arrows) to fine-tune timing, and use - / + next to the timeline to delete or duplicate the last step.</li>
-                        <li>Play mode and Metronome are shared by all modes. Test operates on the active mode's sequence: it loops the step, Euclidean, or recorded freehand rhythm until stopped, using the selected manual notes or a C4 test tone when a MIDI input is selected. Clear removes the freehand recording.</li>
+                        <li>Play mode (also in the Freehand panel, where it stays in sync with the main one) and Metronome are shared by all modes. Freehand Quantize adjusts the recorded steps on playback only: Low moves each step halfway to the nearest 1/16 grid line at the current tempo, High snaps it, and Off plays the recording as is. Test operates on the active mode's sequence: it loops the step, Euclidean, or recorded freehand rhythm until stopped, using the selected manual notes or a C4 test tone when a MIDI input is selected. Clear removes the freehand recording.</li>
                         <li>Record enables clicks while recording; Play enables them during Test sequence. Count-in does not add a separate count-in to Freehand recording.</li>
                     </ul>
                 </section>
