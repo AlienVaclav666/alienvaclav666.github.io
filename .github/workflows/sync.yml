@@ -17,6 +17,7 @@ jobs:
       - name: push to *github.io
         env:
           TOKEN: ${{ secrets.DEST_REPO_TOKEN }}
+          DEST_REPO: "AlienVaclav666/alienvaclav666.github.io.git"
         run: |
           git remote add destination https://x-access-token:${TOKEN}@https://github.com
           git push destination main --force
