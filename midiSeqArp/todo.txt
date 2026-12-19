@@ -1,0 +1,1 @@
+fix the ghost note to 1/16; copy play mode into freehand section and next to it add controls for quantization of steps (off, high, high)
