@@ -5,16 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MIDI Sequenced Arpeggiator</title>
     <link rel="stylesheet" href="midiSeqArp.css">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
 </head>
 <body>
+    
     <header class="page-header">
         <h1>MIDI Sequenced Arpeggiator</h1>
     </header>
     <main>
         <div class="layout">
-            <section class="card" aria-labelledby="setup-title">
-                <div section class="card--setup" aria-labelledby="setup-title">
+            <details class="card collapsible-card" open aria-labelledby="setup-title">
+                <summary class="card-toggle">
                     <h2 id="setup-title" class="card-title">SETUP</h2>
+                    <span id="setupSummaryStatus" class="card-toggle-meta"></span>
+                </summary>
+                <hr>
+                <div class="card--setup">
                     <div class="status-control">
                         <label class="option-label">Status</label>
                         <div id="status" class="status" role="status"><span id="statusMessage">Initializing Web MIDI API...</span></div>
@@ -36,13 +44,9 @@
                         <label class="option-label">MIDI activity</label>
                         <div id="log" class="log-box" aria-live="polite"></div>
                     </div>
-                </div>
-            </section>
-
-            <section class="card card--mode" aria-label="Arpeggiator mode">
-                <h2 id="mode-title" class="card-title">SEQUENCED ARPEGIATOR</h2>
-                
-                <div class="setup-controls grid grid--auto">
+                </div>    
+                <hr class="hr"><br>
+                <div class="grid grid--auto">
                     <div>
                         <label class="option-label">Tempo source</label>
                         <div id="tempoSourceControl" class="segmented-control segmented-control--wide" role="group" aria-label="Tempo source">
@@ -50,6 +54,7 @@
                             <button id="midiSourceButton" type="button" data-source="midi" aria-pressed="false">MIDI clock</button>
                         </div>
                     </div>
+
                     <div class="grid grid--2 grid--start">
                         <div>
                             <label class="option-label">Tempo (BPM)</label>
@@ -66,7 +71,23 @@
                         </div>
                     </div>
                     <div>
-                        <label class="option-label">Play mode</label>
+                        <label class="option-label">Metronome</label>
+                        <div id="metronomeControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Metronome">
+                            <button class="selected" type="button" data-metronome-option="count-in" aria-pressed="true">Count-in</button>
+                            <button class="selected" type="button" data-metronome-option="record" aria-pressed="true">Record</button>
+                            <button type="button" data-metronome-option="play" aria-pressed="false">Play</button>
+                        </div>
+                    </div>
+                </div>
+                
+            </details>
+
+            <section class="card card--mode" aria-label="Arpeggiator mode">
+                <h2 id="mode-title" class="card-title">SEQUENCED ARPEGIATOR</h2>
+<hr>                
+                <div class="grid grid--3 grid--3-responsive">
+                    <div>
+                        <label class="option-label" for="playMode">Play mode</label>
                         <select id="playMode">
                             <option value="chord">Chord</option>
                             <option value="ascend">Ascend</option>
@@ -76,23 +97,38 @@
                         </select>
                     </div>
                     <div>
-                        <label class="option-label">Metronome</label>
-                        <div id="metronomeControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Metronome">
-                            <button type="button" data-metronome-mode="count-in" aria-pressed="false">Count in</button>
-                            <button class="selected" type="button" data-metronome-mode="count-rec" aria-pressed="true">Count + rec</button>
-                            <button type="button" data-metronome-mode="count-rec-play" aria-pressed="false">Rec + play</button>
+                        <label class="option-label">Humanization</label>
+                        <div class="control-with-action">
+                            <div id="humanizeControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Humanization">
+                                <button class="selected" type="button" data-humanize-ms="10" aria-pressed="true" title="±10 ms random timing offset">±10</button>
+                                <button type="button" data-humanize-ms="20" aria-pressed="false" title="±20 ms random timing offset">±20</button>
+                                <button type="button" data-humanize-ms="40" aria-pressed="false" title="±40 ms random timing offset">±40</button>
+                            </div>
+                            <button id="recalcModifiersButton" class="recalc-button" type="button" aria-label="Recalculate humanization and ghost note modifiers" title="Recalculate the random timing offsets and ghost note placement">&#8635;</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="option-label">Ghost notes</label>
+                        <div class="control-with-action">
+                            <div id="ghostControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Ghost notes probability">
+                                <button class="selected" type="button" data-ghost-prob="0" aria-pressed="true" title="No ghost notes">Off</button>
+                                <button type="button" data-ghost-prob="0.25" aria-pressed="false" title="25% ghost note probability">25%</button>
+                                <button type="button" data-ghost-prob="0.5" aria-pressed="false" title="50% ghost note probability">50%</button>
+                            </div>
+                            <button id="recalcGhostButton" class="recalc-button" type="button" aria-label="Recalculate humanization and ghost note modifiers" title="Recalculate the random timing offsets and ghost note placement">&#8635;</button>
                         </div>
                     </div>
                 </div>
-<hr><br>
+<hr>
                 <div class="mode-tabs" role="tablist" aria-label="Arpeggiator mode">
                     <button id="freehand-tab" class="mode-tab" type="button" role="tab" aria-selected="true" aria-controls="freehand-panel" tabindex="0">FREEHAND</button>
-                    <button id="advanced-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="advanced-panel" tabindex="-1">ADVANCED</button>
+                    <button id="advanced-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="advanced-panel" tabindex="-1">STEP</button>
+                    <button id="euclidean-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="euclidean-panel" tabindex="-1">EUCLIDEAN</button>
                 </div>
                 
                 <section id="freehand-panel" class="mode-panel freehand-panel" role="tabpanel" aria-labelledby="freehand-tab" tabindex="0">
                     <section class="sequence-card" aria-labelledby="freehand-settings-title">
-                        <div class="grid grid--3 grid--end">
+                        <div class="grid grid--4 grid--end">
                             <div class="arpeggiator-option">
                                 <label class="option-label">Sequence</label>
                                 <button id="freehandRecordButton" class="record-button" type="button" aria-pressed="false">Record</button>
@@ -102,20 +138,52 @@
                                 <button id="freehandClearSequenceButton" type="button" disabled>Clear</button>
                             </div>
                             <div class="arpeggiator-option">
+                                <label class="option-label">Rhythm</label>
+                                <button id="freehandTapButton" class="touch-fast" type="button" disabled>Tap</button>
+                            </div>
+                            <div class="arpeggiator-option">
                                 <label class="option-label">Reset</label>
                                 <button id="freehandResetOnNewNote" class="toggle-button" type="button" aria-pressed="true">Key Sync</button>
                             </div>
                         </div>
                         <br>
-                        <p id="freehandRecordStatus" class="freehand-record-status" role="status">Press R or Record to arm, then use Space or a MIDI note to add events.</p>
-                        <br>
-                        <div id="freehandTimeline" class="freehand-timeline" role="img" aria-label="No freehand events recorded">
-                            <div class="freehand-timeline-track">
-                                <div id="freehandTimelineMarkers" class="freehand-timeline-markers" aria-hidden="true"></div>
+                        <div class="grid grid--2 grid--start">
+                            <div>
+                                <label class="option-label" for="freehandPlayMode">Play mode</label>
+                                <select id="freehandPlayMode">
+                                    <option value="chord">Chord</option>
+                                    <option value="ascend">Ascend</option>
+                                    <option value="descend">Descend</option>
+                                    <option value="random-mono1">Mono Sequence</option>
+                                    <option value="random-mono3">Random Mono</option>
+                                </select>
                             </div>
-                            <div class="freehand-timeline-scale">
-                                <span>Start · 0 s</span>
-                                <span>Finish · <span id="freehandTimelineDuration">0.00 s</span></span>
+                            <div>
+                                <label class="option-label">Quantize</label>
+                                <div id="freehandQuantizeControl" class="segmented-control segmented-control--wide segmented-control--compact" role="group" aria-label="Freehand step quantization">
+                                    <button class="selected" type="button" data-quantize="0" aria-pressed="true" title="Play the steps exactly as recorded">Off</button>
+                                    <button type="button" data-quantize="0.5" aria-pressed="false" title="Move each step halfway to the nearest 1/16 grid line">Low</button>
+                                    <button type="button" data-quantize="1" aria-pressed="false" title="Snap each step to the nearest 1/16 grid line">High</button>
+                                </div>
+                            </div>
+                        </div>
+                        <br>
+                        <p id="freehandRecordStatus" class="freehand-record-status" role="status">Press R or Record to arm, then use Tap, Space, or a MIDI note to add events.</p>
+                        <br>
+                        <div class="inline-control-row">
+                            <div id="freehandTimeline" class="freehand-timeline" role="img" aria-label="No freehand events recorded">
+                                <div class="freehand-timeline-track">
+                                    <div id="freehandTimelineMarkers" class="freehand-timeline-markers" aria-hidden="true"></div>
+                                </div>
+                                <div class="freehand-timeline-scale">
+                                    <span>0 s</span>
+                                    <span id="freehandTimelineDuration">0.00 s</span>
+                                </div>
+                            </div>
+                            <div class="button-stack--vertical" role="group" aria-label="Freehand step controls">
+                                <label class="option-label">step</label>
+                                <button id="freehandDuplicateStepButton" class="number-adjust-button" type="button" aria-label="Duplicate last step" title="Duplicate last step with its time interval" disabled>+</button>
+                                <button id="freehandRemoveStepButton" class="number-adjust-button" type="button" aria-label="Delete last step" title="Delete last step" disabled>-</button>
                             </div>
                         </div>
                     </section>
@@ -150,7 +218,7 @@
                             </div>
                         </div>
                     </section>
-                    <hr>
+                    <hr class="hr--persistent">
                     <section class="sequence-card" aria-labelledby="sequence-title">
                         <section class="rhythm-section" aria-labelledby="rhythm-title">
                             <h3 id="rhythm-title" class="sequence-section-title">Rhythm</h3>
@@ -161,10 +229,51 @@
                             </div>
                         </section>
                         <div id="sequenceGrid" class="sequence-grid" aria-label="Sequence steps"></div>
-                        <div class="sequence-shift-controls" role="group" aria-label="Shift sequence">
-                            <button id="moveStepsLeftButton" type="button" aria-label="Shift steps left" title="Shift active steps one step left; steps wrap around">&lt;&lt;</button>
-                            <button id="moveStepsRightButton" type="button" aria-label="Shift steps right" title="Shift active steps one step right; steps wrap around">&gt;&gt;</button>
+                    </section>
+                </section>
+                <section id="euclidean-panel" class="mode-panel euclidean-panel combined-card" role="tabpanel" aria-labelledby="euclidean-tab" tabindex="0" hidden>
+                    <section class="grid grid--2" aria-label="Euclidean parameters">
+                        <div>
+                            <label class="option-label" for="euclideanSteps">Steps</label>
+                            <div class="number-entry" role="group" aria-label="Euclidean steps">
+                                <input type="number" id="euclideanSteps" min="1" max="64" step="1" value="16">
+                                <button class="number-adjust-button" type="button" data-adjust-target="euclideanSteps" data-adjust-dir="-1" aria-label="Decrease Euclidean steps">-</button>
+                                <button class="number-adjust-button" type="button" data-adjust-target="euclideanSteps" data-adjust-dir="1" aria-label="Increase Euclidean steps">+</button>
+                            </div>
                         </div>
+                        <div>
+                            <label class="option-label" for="euclideanPulses">Pulses</label>
+                            <div class="number-entry" role="group" aria-label="Euclidean pulses">
+                                <input type="number" id="euclideanPulses" min="0" max="16" step="1" value="4">
+                                <button class="number-adjust-button" type="button" data-adjust-target="euclideanPulses" data-adjust-dir="-1" aria-label="Decrease Euclidean pulses">-</button>
+                                <button class="number-adjust-button" type="button" data-adjust-target="euclideanPulses" data-adjust-dir="1" aria-label="Increase Euclidean pulses">+</button>
+                            </div>
+                        </div>
+                    </section>
+                    <br>
+                    <section class="grid grid--2 advanced-settings-controls" aria-label="Euclidean timing settings">
+                        <div>
+                            <label class="option-label">Step length</label>
+                            <div id="euclideanStepLengthControl" class="segmented-control segmented-control--wide" role="group" aria-label="Euclidean step length">
+                                <button type="button" data-step-beats="0.5" aria-pressed="false">1/8</button>
+                                <button class="selected" type="button" data-step-beats="0.25" aria-pressed="true">1/16</button>
+                            </div>
+                        </div>
+                        <div class="grid grid--2 grid--end">
+                            <div class="arpeggiator-option">
+                                <label class="option-label">Feel</label>
+                                <button id="euclideanTriplets" class="toggle-button" type="button" aria-pressed="false">Triplets</button>
+                            </div>
+                            <div class="arpeggiator-option">
+                                <label class="option-label">Reset</label>
+                                <button id="euclideanResetOnNewNote" class="toggle-button" type="button" aria-pressed="true">Key Sync</button>
+                            </div>
+                        </div>
+                    </section>
+                    <hr class="hr--persistent">
+                    <section class="sequence-card" aria-label="Euclidean pattern">
+                        <h3 id="euclidean-rhythm-title" class="sequence-section-title">Rhythm</h3>
+                        <div id="euclideanGrid" class="sequence-grid sequence-grid--readonly" aria-label="Euclidean sequence steps"></div>
                     </section>
                 </section>
                 <section class="test-section" aria-labelledby="test-title">
@@ -186,7 +295,7 @@
         </div>
 
         <details class="card card--standalone instructions-card">
-            <summary class="instructions-toggle"><h2 class="card-title">INSTRUCTIONS</h2></summary>
+            <summary class="card-toggle instructions-toggle"><h2 class="card-title">INSTRUCTIONS</h2></summary>
             <div class="instructions-content">
                 <section class="instructions-group">
                     <h3>MIDI and notes</h3>
@@ -202,23 +311,30 @@
                         <li>Set Number of steps from 1 to 64 with the field or -/+ buttons, and choose a Step length of 1/8 or 1/16. Triplets enables triplet timing; with Group on, steps are displayed in groups of three instead of four.</li>
                         <li>Key Sync restarts the pattern on a new MIDI note; in Freehand, it restarts the Test sequence.</li>
                         <li>Play modes: Chord plays all notes on each active step; Ascend and Descend cycle through notes by pitch; Mono Sequence shuffles notes and uses one per sequence pass; Random Mono chooses a note randomly on each active step.</li>
+                        <li>Humanization adds a random timing offset (±10, ±20, or ±40 ms) to Step and Euclidean hits. Ghost notes add a softer repeat of the hit one 1/16 note before or after it, only where that spot is not taken by another active step. The offsets and ghost note placement are rolled once per step and repeat on every pass; press the recalculate button (↻) next to Humanization or Ghost notes to roll a new variation. Ghost notes can be Off, 25%, or 50% likely per hit.</li>
                     </ul>
                 </section>
                 <section class="instructions-group">
-                    <h3>Sequence and Test</h3>
+                    <h3>Step and Test</h3>
                     <ul>
                         <li>Click a step to toggle it between active and rest. Clear turns all steps off. Group toggles visual groups of four steps, or three with Triplets enabled.</li>
-                        <li>&lt;&lt; and &gt;&gt; shift the pattern by one step, wrapping at either end.</li>
                         <li>Play starts or stops an audition through browser audio. With no MIDI input selected, it uses the entered notes and Play mode; with a MIDI input selected, it plays a C4 test tone.</li>
-                        <li>Record plays a four-beat metronome count-in and downbeat cue through browser audio, then records one sequence pass. Metronome selects clicks during count-in only, count-in and recording, or count-in, recording, and playback. In MIDI clock mode, recording waits for incoming clock. Press Space or play a MIDI note to activate the current step. When the pass finishes, the recorded sequence plays once; press Record again to stop early.</li>
+                        <li>Record plays a four-beat metronome count-in and downbeat cue through browser audio, then records one sequence pass. Metronome toggles clicks independently for Count-in, Record, and Play. In MIDI clock mode, recording waits for incoming clock. Press Space or play a MIDI note to activate the current step. When the pass finishes, the recorded sequence plays once; press Record again to stop early.</li>
                     </ul>
                 </section>
                 <section class="instructions-group">
                     <h3>Freehand</h3>
                     <ul>
-                        <li>Press R or Record to arm, then press Space or play a MIDI note to record an event. Press R or Stop to finish; the timeline trims to the first and last events.</li>
-                        <li>Play mode and Metronome are shared by both modes. Test operates on the active mode's sequence: it auditions the advanced sequence or recorded freehand rhythm once, using the selected manual notes or a C4 test tone when a MIDI input is selected. Clear sequence removes the freehand recording.</li>
-                        <li>Count + rec enables clicks while recording; Rec + play also enables them during Test sequence. Count in does not add a separate count-in to Freehand recording.</li>
+                        <li>Press R or Record to arm, then use Tap, Space, or a MIDI note to record an event. Press R or Stop to finish; drag timeline markers (or use Left/Right arrows) to fine-tune timing, and use - / + next to the timeline to delete or duplicate the last step.</li>
+                        <li>Play mode (also in the Freehand panel, where it stays in sync with the main one) and Metronome are shared by all modes. Freehand Quantize adjusts the recorded steps on playback only: Low moves each step halfway to the nearest 1/16 grid line at the current tempo, High snaps it, and Off plays the recording as is. Test operates on the active mode's sequence: it loops the step, Euclidean, or recorded freehand rhythm until stopped, using the selected manual notes or a C4 test tone when a MIDI input is selected. Clear removes the freehand recording.</li>
+                        <li>Record enables clicks while recording; Play enables them during Test sequence. Count-in does not add a separate count-in to Freehand recording.</li>
+                    </ul>
+                </section>
+                <section class="instructions-group">
+                    <h3>Euclidean</h3>
+                    <ul>
+                        <li>Set Steps (1–64) and Pulses (hits distributed evenly across steps) to generate a rhythmic pattern.</li>
+                        <li>Step length, Triplets, Key Sync, Play mode, Humanization, Ghost notes, and Test work the same as in Step mode.</li>
                     </ul>
                 </section>
                 <p class="instructions-note">MIDI Activity shows MIDI connection and note events. The transport status below the sequence reports playback and clock state.</p>

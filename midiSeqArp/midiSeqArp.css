@@ -1,7 +1,8 @@
         /* ===== Theme and base ===== */
         :root {
             color-scheme: dark;
-            --color-background-page: #121212;
+            --color-black: hsl(0, 0%, 0%);
+            --color-background-page: hsl(210, 30%, 30%);
             --color-background-card: #1e1e1e;
             --color-background-control: #333;
             --color-text-primary: #e0e0e0;
@@ -11,16 +12,17 @@
             --color-border: #555;
             --color-shadow: rgba(0, 0, 0, 0.3);
             --color-transparent: transparent;
-            --color-accent: #2196f3;
-            --color-accent-strong: #0d47a1;
-            --color-success: #4caf50;
-            --color-background-success: #2e7d32;
+            --color-accent: #1662a0;
+            --color-accent-strong: #08306b;
+            --color-success: #3e8f41;
+            --color-background-success: #1f5422;
             --color-warning: #ff9800;
             --color-background-warning: #ef6c00;
             --color-danger: #f44336;
-            --color-mode-advanced: #557385;
+            --color-mode-advanced: #87664a;
             --color-mode-freehand: #687d68;
-            --control-height: 35px;
+            --color-mode-euclidean: #557385;
+            --control-height: 36px;
             --control-row-gap: 24px;
             --control-group-gap: 16px;
             --label-control-gap: 4px;
@@ -30,10 +32,9 @@
         * { box-sizing: border-box; }
 
         body {
-            margin: 20px;
-            background: var(--color-background-page);
+            background-color: hsl(210, 30%, clamp(1%, calc(100% * (30vw /1900px)), 100%));
             color: var(--color-text-primary);
-            font-family: Arial, sans-serif;
+            font-family: Consolas, Arial, monospace !important;
         }
 
         h1, h2, h3 { color: var(--color-text-strong); margin-top: 0; }
@@ -42,9 +43,10 @@
         p { color: var(--color-text-muted); line-height: 1.5; }
 
         hr {
+            flex: 1;
             border: none;
-            border-top: 1px solid var(--color-border);
-            margin: 40px 20px 20px 40px;
+            border-top: 1px solid var(--color-background-control);
+            margin: 20px 20px 20px 40px;
         }
 
         .page-header { margin-bottom: 20px; }
@@ -62,9 +64,9 @@
             width: 100%;
             max-width: 1000px;
             min-width: 0;
-            margin: 0 auto;
+            margin: 0px auto;
             padding: 24px;
-            background: var(--color-background-card);
+            background-color: hsl(0, 0%, clamp(1%, calc(100% * (50vw /1900px)), 15%));
             border-radius: 8px;
             box-shadow: 0 4px 6px var(--color-shadow);
         }
@@ -81,6 +83,7 @@
 
         /* ===== Grid utilities ===== */
         .grid {
+            flex: 1;
             display: grid;
             gap: var(--control-group-gap);
         }
@@ -93,12 +96,18 @@
 
         .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .grid--start { align-items: start; }
         .grid--end { align-items: end; }
         .grid__full { grid-column: 1 / -1; }
         .grid > * { min-width: 0; }
         .grid > h2 { margin-bottom: 0; }
         .grid label { margin-top: 0; }
+
+        .grid--3-responsive {
+            align-items: start;
+            margin-bottom: var(--control-row-gap);
+        }
 
         /* ===== Form controls and generic UI ===== */
         label {
@@ -129,7 +138,13 @@
             background: var(--color-background-control);
         }
 
-        input:not([type="checkbox"]), textarea { background: var(--color-background-page); }
+        select, input {
+            height: var(--control-height);
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+
+        input:not([type="checkbox"]), textarea { background: var(--color-black); }
         select:disabled, input:disabled, textarea:disabled { opacity: 0.6; }
 
         input[type="number"] {
@@ -144,8 +159,12 @@
         }
 
         button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             min-height: var(--control-height);
-            padding: 9px 16px;
+            padding: 0 16px;
+            line-height: 1.2;
             background: var(--color-background-control);
             cursor: pointer;
         }
@@ -173,11 +192,14 @@
         }
 
         .segmented-control button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             flex: 1 1 0;
-            height: 30px;
-            min-height: 30px;
+            height: 100%;
+            min-height: 0;
             min-width: 0;
-            padding: 6px 8px;
+            padding: 0 8px;
             border-color: var(--color-transparent);
             background: var(--color-transparent);
         }
@@ -210,7 +232,27 @@
         .number-adjust-button {
             width: 100%;
             min-width: 0;
-            padding: 6px;
+            padding: 0 6px;
+        }
+
+        .control-with-action {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .control-with-action > .segmented-control {
+            flex: 1 1 auto;
+            width: auto;
+            min-width: 0;
+        }
+
+        .recalc-button {
+            flex: 0 0 auto;
+            width: var(--control-height);
+            padding: 0;
         }
 
         /* ===== Setup card, MIDI connection, and activity log ===== */
@@ -225,17 +267,20 @@
         .card--setup > h2,
         .setup-controls { grid-column: 1 / -1; }
 
-        .setup-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .setup-controls {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+        }
 
         .card--setup > .status-control {
             grid-column: 1;
-            grid-row: 2;
+            grid-row: 1;
             margin-bottom: var(--control-group-gap);
         }
 
         .card--setup > .midi-connection-controls {
             grid-column: 1;
-            grid-row: 3;
+            grid-row: 2;
             gap: 0px;
             margin-bottom: var(--control-group-gap);
         }
@@ -260,7 +305,7 @@
 
         .midi-activity-panel {
             grid-column: 2;
-            grid-row: 2 / span 2;
+            grid-row: 1 / span 2;
             min-width: 0;
         }
 
@@ -269,7 +314,7 @@
             padding: 12px;
             overflow-y: auto;
             border-radius: 5px;
-            background: var(--color-background-page);
+            background: var(--color-black);
             color: var(--color-text-log);
             font-family: monospace;
             font-size: 0.85em;
@@ -285,8 +330,10 @@
         /* ===== Mode tabs and panels ===== */
         .mode-tabs {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 8px;
+            margin-top: var(--control-row-gap);
+
         }
 
         .mode-tab {
@@ -310,6 +357,10 @@
             --mode-accent: var(--color-mode-freehand);
         }
 
+        .mode-tab[aria-controls="euclidean-panel"] {
+            --mode-accent: var(--color-mode-euclidean);
+        }
+
         .mode-panel {
             padding: 16px;
             border: 1px solid var(--color-mode-advanced);
@@ -320,6 +371,8 @@
             min-height: 120px;
             border-color: var(--color-mode-freehand);
         }
+
+        .euclidean-panel { border-color: var(--color-mode-euclidean); }
 
         /* ===== Tempo and arpeggiator options ===== */
         .tap-tempo-control {
@@ -343,18 +396,17 @@
             padding: 0;
         }
 
-        #tempo,
-        #stepCount { text-align: center; }
+        .number-entry > input {
+            padding-right: 2px;
+            padding-left: 2px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
 
         #tempo {
             padding-right: 1px;
             padding-left: 1px;
             font-size: 0.875rem;
-        }
-
-        #stepCount {
-            padding-right: 2px;
-            padding-left: 2px;
         }
 
         .arpeggiator-option > button { width: 100%; }
@@ -461,13 +513,15 @@
 
         .record-button {
             border-color: var(--color-danger);
-            background: color-mix(in srgb, var(--color-danger) 40%, var(--color-background-page));
+            background: color-mix(in srgb, var(--color-danger) 40%, var(--color-black));
         }
 
         .record-button.recording {
             border-color: var(--color-danger);
-            background: color-mix(in srgb, var(--color-danger) 80%, var(--color-background-page));
+            background: color-mix(in srgb, var(--color-danger) 80%, var(--color-black));
         }
+
+        .touch-fast { touch-action: manipulation; }
 
         /* ===== Freehand timeline ===== */
         .freehand-record-status {
@@ -476,12 +530,34 @@
             font-size: 0.9em;
         }
 
-        .freehand-timeline { min-width: 0; }
+        .inline-control-row {
+            display: flex;
+            align-items: end;
+            gap: var(--control-group-gap);
+        }
+
+        .freehand-timeline {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
 
         .freehand-timeline-track {
             position: relative;
-            height: 36px;
-            margin: 20px 0px;
+            height: var(--control-height);
+            margin: 0 0 10px;
+        }
+
+        .button-stack--vertical {
+            display: grid;
+            flex: 0 0 auto;
+            grid-template-columns: var(--control-height);
+            gap: 4px;
+        }
+
+        .sequence-card .button-stack--vertical > button {
+            height: 30px;
+            min-height: 30px;
+            padding: 0;
         }
 
         .freehand-timeline-track::before {
@@ -490,8 +566,8 @@
             right: 0;
             left: 0;
             height: 2px;
-            background: var(--color-mode-freehand);
-            border: 1px solid var(--color-mode-freehand);
+            background: color-mix(in srgb, var(--color-black) 50%, var(--color-mode-freehand));
+            border: 1px solid color-mix(in srgb, var(--color-black) 50%, var(--color-mode-freehand));
             border-radius: 0px;
             content: "";
             transform: translateY(-50%);
@@ -510,6 +586,31 @@
             transform: translate(-50%, -50%);
         }
 
+        .freehand-timeline-marker::after {
+            position: absolute;
+            inset: -8px -7px;
+            content: "";
+        }
+
+        .freehand-timeline.is-editable .freehand-timeline-marker {
+            cursor: grab;
+            touch-action: none;
+        }
+
+        .freehand-timeline.is-editable .freehand-timeline-marker:hover,
+        .freehand-timeline.is-editable .freehand-timeline-marker:focus-visible {
+            border-color: var(--color-accent);
+            background: var(--color-text-strong);
+            outline: none;
+        }
+
+        .freehand-timeline.is-editable .freehand-timeline-marker.is-dragging {
+            z-index: 2;
+            cursor: grabbing;
+            border-color: var(--color-text-strong);
+            background: var(--color-accent);
+        }
+
         .freehand-timeline-scale {
             display: flex;
             justify-content: space-between;
@@ -522,7 +623,7 @@
 
         .sequence-card button:not(.pattern-step) {
             height: var(--control-height);
-            padding: 9px 6px;
+            padding: 0 6px;
         }
 
         .sequence-section-title {
@@ -566,7 +667,7 @@
         .pattern-step.active {
             border-color: var(--color-accent);
             background: var(--color-accent);
-            color: var(--color-background-page);
+            color: var(--color-black);
         }
 
         .pattern-step.current {
@@ -578,24 +679,11 @@
         }
 
         .pattern-step:hover:not(:disabled) { filter: brightness(1.25); }
+        .sequence-grid--readonly .pattern-step { cursor: default; }
+        .sequence-grid--readonly .pattern-step:hover:not(:disabled) { filter: none; }
 
-        .sequence-shift-controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            width: 100%;
-            margin-top: var(--control-row-gap);
-        }
-
-        .sequence-shift-controls button {
-            flex: 0 0 clamp(48px, 10%, 100px);
-            min-width: 0;
-            white-space: nowrap;
-        }
-
-        /* ===== Instructions ===== */
-        .instructions-toggle {
+        /* ===== Collapsible cards & instructions ===== */
+        .card-toggle {
             position: relative;
             display: flex;
             align-items: center;
@@ -609,9 +697,9 @@
             list-style: none;
         }
 
-        .instructions-toggle > .card-title { margin: 0; }
-        .instructions-toggle::-webkit-details-marker { display: none; }
-        .instructions-toggle::after {
+        .card-toggle > .card-title { margin: 0; }
+        .card-toggle::-webkit-details-marker { display: none; }
+        .card-toggle::after {
             position: absolute;
             right: 0;
             color: var(--color-text-muted);
@@ -619,8 +707,23 @@
             content: "...";
         }
 
-        .instructions-card[open] > .instructions-toggle { margin-bottom: 16px; }
-        .instructions-card[open] > .instructions-toggle::after { content: ""; }
+        .card-toggle-meta {
+            position: absolute;
+            left: 0;
+            max-width: 36%;
+            overflow: hidden;
+            color: var(--color-text-muted);
+            font-size: 0.78rem;
+            font-weight: normal;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .card-toggle-meta.connected { color: var(--color-success); }
+        details[open] > .card-toggle > .card-toggle-meta { display: none; }
+        .collapsible-card[open] > .card-toggle { margin-bottom: var(--control-row-gap); }
+        .instructions-card[open] > .card-toggle { margin-bottom: 16px; }
+        details[open] > .card-toggle::after { content: "–"; font-size: 1rem; opacity: 0.55; }
 
         .instructions-content {
             color: var(--color-text-muted);
@@ -641,8 +744,16 @@
 
         /* ===== Responsive adjustments ===== */
         @media (max-width: 560px) {
-            :root { --control-group-gap: 8px; }
-            body { margin: 12px; }
+            :root {
+                --control-height: 44px;
+                --control-row-gap: 20px;
+                --control-group-gap: 14px;
+                --label-control-gap: 8px;
+            }
+            body { margin: 12px; font-size: 0.9375rem; }
+            h1 { font-size: 1.5rem; margin-bottom: 24px; }
+            .layout { gap: 12px; }
+            .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .card--mode { padding: 14px; }
             .mode-panel { padding: 12px; }
             .card--setup { grid-template-columns: minmax(0, 1fr); }
@@ -654,14 +765,25 @@
                 grid-column: 1;
                 grid-row: auto;
             }
+            .mode-tab { font-size: 0.85rem; padding: 0 6px; }
             .setup-controls { grid-template-columns: minmax(0, 1fr); }
             .advanced-settings-controls { grid-template-columns: minmax(0, 1fr); }
             .sequence-grid { gap: 12px 8px; }
             .step-group { gap: 2px; }
-            #stepLengthControl button {
+            #stepLengthControl button,
+            #euclideanStepLengthControl button {
                 padding-right: 6px;
                 padding-left: 6px;
             }
+        }
+
+        @media (max-width: 760px) {
+            .grid--3-responsive { grid-template-columns: minmax(0, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            hr { border-top-color: transparent; }
+            hr.hr--persistent { border-top-color: var(--color-background-control); }
         }
 
         @media (min-width: 561px) {
@@ -680,5 +802,127 @@
         }
 
         @media (min-width: 1200px) {
-            body { margin: 20px 10%; }
+            body { margin: 28px 10%; }
+        }
+
+        /* ===== Wide-screen gaps, margins & readability (safe to remove to revert) ===== */
+        @media (min-width: 900px) {
+            :root {
+                --control-height: 38px;
+                --control-row-gap: 28px;
+                --control-group-gap: 22px;
+                --label-control-gap: 6px;
+            }
+
+            .page-header {
+                max-width: 1080px;
+                margin: 0 auto 24px;
+            }
+
+            .page-header h1 { margin-bottom: 0; }
+
+            .layout {
+                gap: 24px;
+                margin-bottom: 24px;
+            }
+
+            .card {
+                max-width: 1080px;
+                padding: 28px 32px;
+                border: 0px solid rgba(255, 255, 255, 0.08);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            }
+
+            select, input, button, .mode-tab {
+                transition: filter 120ms ease, border-color 120ms ease, background-color 120ms ease;
+            }
+
+            #tempo,
+            #stepCount,
+            .pattern-step,
+            .freehand-timeline-scale {
+                font-variant-numeric: tabular-nums;
+            }
+
+            .card--standalone { margin-top: 24px; }
+            .card--setup { gap: 16px var(--control-group-gap); margin-bottom: 0; }
+            .card-title { margin-bottom: 28px; }
+
+            .midi-connection-controls { gap: 0; margin-bottom: 0; }
+            .midi-connection-controls > .option-label { margin-bottom: var(--label-control-gap); }
+            .midi-connection-control select { margin-top: 0; }
+            .midi-connection-control + .midi-connection-control { margin-top: 14px; }
+
+            .option-label,
+            .sequence-section-title {
+                font-size: 0.9rem;
+                color: #c2c2c2;
+            }
+
+            .card--mode hr { margin: 40px 32px; }
+            .card--mode hr + br { display: none; }
+
+            .mode-panel {
+                padding: 24px;
+                border-top-width: 2px;
+                background: rgba(0, 0, 0, 0.22);
+            }
+
+            .freehand-timeline-track {
+                border: 1px solid rgba(255, 255, 255, 0.06);
+                border-radius: 6px;
+                background: rgba(0, 0, 0, 0.25);
+                background-image: linear-gradient(
+                    90deg,
+                    transparent 24.9%, rgba(255, 255, 255, 0.06) 25%, transparent 25.1%,
+                    transparent 49.9%, rgba(255, 255, 255, 0.09) 50%, transparent 50.1%,
+                    transparent 74.9%, rgba(255, 255, 255, 0.06) 75%, transparent 75.1%
+                );
+            }
+
+            .test-controls { gap: 16px; }
+            .test-controls > .test-playback-button { flex: 0 0 220px; }
+            .test-controls > .notes-source-panel { flex: 1 1 auto; }
+
+            .pattern-step {
+                font-size: clamp(0.85rem, 0.95vw, 1.05rem);
+                font-weight: 600;
+            }
+
+            .instructions-content {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 24px 32px;
+                font-size: 0.95rem;
+                line-height: 1.6;
+            }
+
+            .instructions-group + .instructions-group { margin-top: 0; }
+            .instructions-note { grid-column: 1 / -1; margin-top: 4px; }
+        }
+
+        @media (min-width: 1080px) {
+            .setup-controls {
+                grid-template-columns: 1.2fr 1.35fr 0.9fr 1.35fr;
+                gap: 20px;
+            }
+            .setup-controls > .grid--2 { gap: 12px; }
+        }
+
+        @media (min-width: 1200px) {
+            :root {
+                --control-row-gap: 32px;
+                --control-group-gap: 26px;
+            }
+
+            .page-header {
+                max-width: 1120px;
+                margin-bottom: 28px;
+            }
+
+            .layout { gap: 28px; margin-bottom: 28px; }
+            .card { max-width: 1120px; padding: 32px 36px; }
+            .card--standalone { margin-top: 28px; }
+            .card--mode hr { margin: 44px 40px; }
+            .mode-panel { padding: 28px; }
         }

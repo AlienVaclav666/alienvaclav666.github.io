@@ -1,0 +1,3 @@
+more monophonic instruments
+euclidean rhythm generator
+master fx rmx1000
