@@ -1,0 +1,18 @@
+{
+  "name": "MIDI Sequenced Arpeggiator",
+  "short_name": "MIDI SeqArp",
+  "description": "Offline MIDI Arpeggiator with rhythm sequencer, MIDI input/output, and audio output.",
+  "start_url": "./midiSeqArp.html",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
