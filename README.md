@@ -1,2 +1,1 @@
-# liveBox
-PureData opensource groovebox/looper/dj for live play
+# alienvaclav666.github.io
