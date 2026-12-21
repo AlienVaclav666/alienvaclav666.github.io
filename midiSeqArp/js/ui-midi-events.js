@@ -5,7 +5,8 @@ import { startManualScheduler, stopManualScheduler } from "./scheduler.js";
 import { resetExtClock } from "./midi-clock.js";
 import { handleMIDIMessage } from "./midi-messages.js";
 import { handleNotesSourceChange } from "./midi-devices.js";
-import { log, updateTransportUI } from "./ui-sync.js";
+import { updateTransportUI } from "./ui-sync.js";
+import { log } from "./state.js";
 
 export function bindMidiEvents() {
     dom.midiInSelect.addEventListener("change", event => {

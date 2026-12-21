@@ -6,14 +6,17 @@ import { restartExternalPattern, restartManualScheduler, startManualScheduler, s
 import { getFreehandEventCount, isFreehandBusy, isFreehandPlaying, isFreehandRecording } from "./freehand.js";
 
 export function updateTestPlaybackButton() {
+    const freehandActive = activeMode() === "freehand";
     const countingInFreehandTest = app.countInActive && app.countInTarget === "freehand-test";
     const playbackActive = freehandActive ? (isFreehandPlaying() || countingInFreehandTest) : app.testPlaybackActive;
     dom.testPlaybackButton.textContent = freehandActive ? (playbackActive ? "Stop test" : "Test sequence") : "Play";
     dom.testPlaybackButton.setAttribute("aria-pressed", String(playbackActive));
     dom.testPlaybackButton.disabled = freehandActive && (
         app.freehandTestPlaybackPending || app.freehandRecordingPending ||
-        (!playbackActive && (!getFreehandEventCount() || isFreehandRecording() || app.countInActive)));
+        (!playbackActive && (!getFreehandEventCount() || isFreehandRecording() || app.countInActive))
+    );
 }
+
 
 export function updateNotesSourceUI() {
     if (app.activeInput) el("selectedMidiDevice").textContent = `Listening to: ${app.activeInput.name || "MIDI input"}`;

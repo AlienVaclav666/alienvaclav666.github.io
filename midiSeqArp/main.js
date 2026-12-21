@@ -6,10 +6,11 @@ import { registerClockDependencies } from "./js/midi-clock.js";
 import { handleMIDIMessage, registerMessageDependencies } from "./js/midi-messages.js";
 import { registerDeviceDependencies, updateDevices } from "./js/midi-devices.js";
 import { bindFreehandEvents, registerFreehandDependencies } from "./js/freehand.js";
-import { log, updateManualNotes, updateTransportStatus, updateTransportUI } from "./js/ui-sync.js";
+import { updateManualNotes, updateTransportStatus, updateTransportUI } from "./js/ui-sync.js";
 import { bindModeEvents } from "./js/ui-mode-events.js";
 import { bindSetupEvents } from "./js/ui-setup-events.js";
 import { bindMidiEvents } from "./js/ui-midi-events.js";
+import { log } from "./js/state.js";
 
 registerMetronomeDependencies({ updateTransportStatus });
 registerSchedulerDependencies({ updateTransportUI, log });

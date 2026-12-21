@@ -2,8 +2,9 @@ import { app, dom, el, modes, rollModifiers } from "./state.js";
 import { renderPattern, resizePattern, updateEuclideanPattern } from "./patterns.js";
 import { restartExternalPattern, restartManualScheduler, triggerTransportReset } from "./scheduler.js";
 import { isFreehandPlaying, restartFreehandTestPlayback } from "./freehand.js";
-import { log, updateTransportUI } from "./ui-sync.js";
+import { updateTransportUI } from "./ui-sync.js";
 import { adjustNumberInput } from "./ui-tempo.js";
+import { log } from "./state.js";
 
 export function bindModeEvents() {
     document.addEventListener("click", e => {
