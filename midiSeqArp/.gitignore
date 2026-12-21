@@ -1,3 +1,5 @@
-midiSeqArp.code-workspace
-todo.txt
-.github/workflows/sync.yml
+*.code-workspace
+*.ps1
+*.txt
+archive/
+.github/

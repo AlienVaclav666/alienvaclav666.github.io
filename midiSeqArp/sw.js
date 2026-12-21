@@ -1,8 +1,28 @@
-const CACHE_NAME = 'midi-arp-v37';
+const CACHE_NAME = 'midi-arp-v41';
 const ASSETS = [
   './midiSeqArp.html',
   './midiSeqArp.css',
-  './midiSeqArp.js',
+  './main.js',
+  './js/state.js',
+  './js/audio.js',
+  './js/metronome.js',
+  './js/freehand-timeline-helpers.js',
+  './js/freehand-timeline.js',
+  './js/freehand-playback.js',
+  './js/freehand-edit.js',
+  './js/freehand.js',
+  './js/patterns.js',
+  './js/step-output.js',
+  './js/scheduler.js',
+  './js/midi-clock.js',
+  './js/midi-devices.js',
+  './js/midi-messages.js',
+  './js/ui-sync.js',
+  './js/ui-tabs.js',
+  './js/ui-tempo.js',
+  './js/ui-mode-events.js',
+  './js/ui-setup-events.js',
+  './js/ui-midi-events.js',
   './manifest.json',
   './icon-512.png'
 ];
