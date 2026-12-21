@@ -4,7 +4,8 @@ import { cancelScheduledOutput } from "./step-output.js";
 import { restartManualScheduler, startManualScheduler, stopManualScheduler } from "./scheduler.js";
 import { resetExtClock } from "./midi-clock.js";
 import { restartFreehandTestPlayback } from "./freehand.js";
-import { log, updateTransportUI } from "./ui-sync.js";
+import { updateTransportUI } from "./ui-sync.js";
+import { log } from "./state.js";
 
 export function adjustNumberInput(id, dir) {
     const i = el(id);

@@ -4,15 +4,6 @@ import { refreshRandomNoteQueue, renderPattern } from "./patterns.js";
 import { cancelScheduledOutput } from "./step-output.js";
 import { restartExternalPattern, restartManualScheduler, startManualScheduler, stopManualScheduler } from "./scheduler.js";
 import { getFreehandEventCount, isFreehandBusy, isFreehandPlaying, isFreehandRecording } from "./freehand.js";
-import {log} from "./state.js";
-
-export function log(msg) {
-    const e = document.createElement("div");
-    e.className = "log-entry";
-    e.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
-    dom.logBox.prepend(e);
-    while (dom.logBox.childElementCount > 100) dom.logBox.lastElementChild.remove();
-}
 
 export function updateTestPlaybackButton() {
     const countingInFreehandTest = app.countInActive && app.countInTarget === "freehand-test";
