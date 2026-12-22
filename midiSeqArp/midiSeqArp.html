@@ -19,34 +19,31 @@
                 <span id="setupSummaryStatus" class="card-toggle-meta">Initializing Web MIDI API...</span>
                 <h2 class="card-title">SETUP</h2>
             </summary>
-
             <div class="card--setup">
                 <div id="status" class="status-box" role="status" aria-live="polite">
                     <span class="option-label">Status</span>
                     <div id="statusMessage">Initializing Web MIDI API...</div>
                 </div>
-
                 <div class="midi-connection-controls">
                     <span class="option-label">MIDI devices</span>
                     <div class="midi-connection-control">
-                        <label class="option-label" for="midiIn">MIDI input</label>
                         <select id="midiIn">
                             <option value="">Select an input...</option>
                         </select>
                     </div>
                     <div class="midi-connection-control">
-                        <label class="option-label" for="midiOut">MIDI output</label>
                         <select id="midiOut">
                             <option value="">Select an output...</option>
                         </select>
                     </div>
                 </div>
-
                 <div class="midi-activity-panel">
                     <span class="option-label">MIDI activity</span>
                     <div id="log" class="log-box" role="log" aria-live="off"></div>
                 </div>
-
+            </div>
+            <div class="hr-text">text</div>
+            <div class="card--setup">
                 <div class="grid setup-controls">
                     <div>
                         <span class="option-label">Tempo source</span>
@@ -55,7 +52,6 @@
                             <button type="button" data-source="midi" aria-pressed="false">MIDI clock</button>
                         </div>
                     </div>
-
                     <div>
                         <label class="option-label" for="tempo">Tempo (BPM)</label>
                         <div class="number-entry">
@@ -64,12 +60,10 @@
                             <button id="increaseTempoButton" class="number-adjust-button" type="button" data-adjust-target="tempo" data-adjust-dir="1" aria-label="Increase tempo">+</button>
                         </div>
                     </div>
-
                     <div>
                         <span class="option-label">Tap tempo</span>
                         <button id="tapTempoButton" class="control-full-width touch-fast" type="button">Tap</button>
                     </div>
-
                     <div>
                         <span class="option-label">Metronome</span>
                         <div id="metronomeControl" class="segmented-control segmented-control--compact" role="group" aria-label="Metronome">
@@ -78,18 +72,16 @@
                             <button type="button" class="selected" data-metronome-option="play" aria-pressed="false">Play</button>
                         </div>
                     </div>
-
-                    <div class="flex-row">
-                        <div class="flex-fit">
+                    <div class="grid grid--2">
+                        <div>
                             <span class="option-label">Metronome volume</span>
                             <div id="metronomeVolumeControl" class="segmented-control segmented-control--compact" role="group" aria-label="Metronome volume">
                                 <button type="button" class="selected" data-metronome-gain="0.06" aria-pressed="true">Low</button>
                                 <button type="button" data-metronome-gain="0.18" aria-pressed="false">High</button>
                             </div>
                         </div>
-
-                        <div class="flex-grow">
-                            <label class="option-label" for="metronomeNotes">Metronome tone</label>
+                        <div>
+                            <label class="option-label" for="metronomeNotes">Tones</label>
                             <input id="metronomeNotes" type="text" value="E6, A5" placeholder="e.g. E6, A5" aria-label="Metronome tone">
                             <p id="metronomeNotesFeedback" class="notes-feedback" role="alert" hidden></p>
                         </div>
@@ -110,24 +102,7 @@
 
             <!-- FREEHAND PANEL -->
             <div id="freehand-panel" class="mode-panel freehand-panel panel-stack" data-mode="freehand" role="tabpanel" aria-labelledby="tab-freehand" hidden>
-                <div class="grid grid--4 grid--end">
-                    <div class="option-stack">
-                        <span class="option-label">Sequence</span>
-                        <button id="freehandRecordButton" class="btn-record" type="button" aria-pressed="false">Record</button>
-                    </div>
-                    <div class="option-stack">
-                        <button id="freehandClearSequenceButton" type="button" disabled>Clear</button>
-                    </div>
-                    <div class="option-stack">
-                        <label class="option-label">Rhythm</label>
-                        <button id="freehandTapButton" class="touch-fast" type="button" disabled>Tap</button>
-                    </div>
-                    <div class="option-stack">
-                        <label class="option-label">Reset</label>
-                        <button type="button" class="toggle-button" data-toggle="resetOnNewNote" aria-pressed="true">Key Sync</button>
-                    </div>
-                </div>
-
+                
                 <div class="grid grid--auto">
                     <div>
                         <label class="option-label" for="freehandPlayMode">Play mode</label>
@@ -146,6 +121,24 @@
                             <button type="button" data-value="0.5" aria-pressed="false">Low</button>
                             <button type="button" data-value="1" aria-pressed="false">High</button>
                         </div>
+                    </div>
+                </div>                
+
+                <div class="grid grid--4 grid--end">
+                    <div class="option-stack">
+                        <span class="option-label">Sequence</span>
+                        <button id="freehandRecordButton" class="btn-record" type="button" aria-pressed="false">Record</button>
+                    </div>
+                    <div class="option-stack">
+                        <button id="freehandClearSequenceButton" type="button" disabled>Clear</button>
+                    </div>
+                    <div class="option-stack">
+                        <label class="option-label">Rhythm</label>
+                        <button id="freehandTapButton" class="touch-fast" type="button" disabled>Tap</button>
+                    </div>
+                    <div class="option-stack">
+                        <label class="option-label">Reset</label>
+                        <button type="button" class="toggle-button" data-toggle="resetOnNewNote" aria-pressed="true">Key Sync</button>
                     </div>
                 </div>
 
@@ -185,7 +178,6 @@
                         <span class="option-label">Humanization</span>
                         <div class="flex-row flex-row--nowrap flex-row--center flex-row--tight">
                             <div class="segmented-control segmented-control--compact flex-grow" data-setting="humanizeMs" role="group" aria-label="Humanization">
-                                <button type="button" data-value="0" aria-pressed="false">Off</button>
                                 <button type="button" class="selected" data-value="10" aria-pressed="true">±10</button>
                                 <button type="button" data-value="20" aria-pressed="false">±20</button>
                                 <button type="button" data-value="40" aria-pressed="false">±40</button>
@@ -209,7 +201,7 @@
 
                 <div class="grid grid--4">
                     <div>
-                        <label class="option-label" for="stepCount">Number of steps</label>
+                        <label class="option-label" for="stepCount">Steps</label>
                         <div class="number-entry">
                             <button type="button" class="number-adjust-button" data-adjust-target="stepCount" data-adjust-dir="-1" aria-label="Decrease steps">-</button>
                             <input id="stepCount" class="control-full-width" type="number" min="1" max="64" value="16">
@@ -265,7 +257,6 @@
                         <span class="option-label">Humanization</span>
                         <div class="flex-row flex-row--nowrap flex-row--center flex-row--tight">
                             <div class="segmented-control segmented-control--compact flex-grow" data-setting="humanizeMs" role="group" aria-label="Humanization">
-                                <button type="button" data-value="0" aria-pressed="false">Off</button>
                                 <button type="button" class="selected" data-value="10" aria-pressed="true">±10</button>
                                 <button type="button" data-value="20" aria-pressed="false">±20</button>
                                 <button type="button" data-value="40" aria-pressed="false">±40</button>

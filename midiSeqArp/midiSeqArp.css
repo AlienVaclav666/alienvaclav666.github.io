@@ -67,6 +67,22 @@ p {
     margin-bottom: 20px;
 }
 
+.hr-text {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: var(--control-row-gap);
+    color: var(--color-text-muted);
+    font-size: 0.85em;
+}
+
+.hr-text::before,
+.hr-text::after {
+    content: "";
+    flex: 1;
+    border-top: 1px dashed var(--color-border);
+}
+
 /* ===== Page layout and cards ===== */
 .layout {
     display: grid;
@@ -80,7 +96,7 @@ p {
     width: 100%;
     max-width: 1000px;
     min-width: 0;
-    margin: 0 auto;
+    margin: 0;
     padding: 24px;
     background-color: hsl(0, 0%, clamp(1%, calc(100% * (50vw / 1900px)), 15%));
     border-radius: 8px;
@@ -132,7 +148,15 @@ p {
 }
 
 .grid--2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 90px);
+}
+
+.grid--2--55 {
+    grid-template-columns: 50% 50%;
+}
+
+.grid--2--73 {
+    grid-template-columns: 70% 30%;
 }
 
 .grid--4 {
