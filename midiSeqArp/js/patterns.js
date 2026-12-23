@@ -13,30 +13,59 @@ export function refreshRandomNoteQueue() {
     app.randomNoteQueue = buildShuffledQueue(activeNotes());
 }
 
-export function notesForPlayMode(mode, notes, orderIndex, sequencePass, randomQueue = notes) {
+export function orderNotesForPlayMode(playMode, notes, randomQueue = notes) {
     if (!notes.length) return [];
-    if (mode === "chord") return notes;
     const asc = notes.slice().sort((a, b) => a.number - b.number || a.channel - b.channel);
-    if (mode === "ascend" || mode === "descend") {
-        return [asc[mode === "ascend" ? (orderIndex % asc.length) : (asc.length - 1 - (orderIndex % asc.length))]];
-    }
-    const q = randomQueue.length ? randomQueue : notes;
-    if (mode === "random-mono1") return [q[sequencePass % q.length]];
-    if (mode === "random-mono3") return [notes[Math.floor(Math.random() * notes.length)]];
-    return notes;
+    if (playMode === "ascend") return asc;
+    if (playMode === "descend") return asc.slice().reverse();
+    if (playMode === "random-mono1") return randomQueue.length ? randomQueue : asc;
+    if (playMode === "random-mono3") return buildShuffledQueue(notes);
+    return asc;
 }
 
-export const notesForStep = (idx, step) => {
+export function resolvePlaybackEvents({ playMode, noteAdvance = "hit", notes, hitIndex = 0, cycleIndex = 0, randomQueue = notes, maxWindowMs = Infinity }) {
+    if (!notes.length) return [];
+    const ordered = orderNotesForPlayMode(playMode, notes, randomQueue);
+
+    if (noteAdvance === "chord") {
+        return ordered.map(note => ({ note, offsetMs: 0 }));
+    }
+
+    if (noteAdvance === "strum") {
+        const sixteenthMs = 60000 / Number(el("tempo").value) / 4;
+        const spreadMs = Math.min(sixteenthMs, maxWindowMs * 0.85);
+        const stepOffset = ordered.length > 1 ? spreadMs / ordered.length : 0;
+        return ordered.map((note, i) => ({ note, offsetMs: i * stepOffset }));
+    }
+
+    const index = noteAdvance === "cycle" ? cycleIndex : hitIndex;
+    const picked = playMode === "random-mono3"
+        ? notes[Math.floor(Math.random() * notes.length)]
+        : ordered[index % ordered.length];
+
+    return [{ note: picked, offsetMs: 0 }];
+}
+
+export const eventsForStep = (idx, step, dur) => {
     const state = activeStepState();
     const pat = state.pattern;
-    return notesForPlayMode(
-        state.playMode,
-        activeNotes(),
-        pat.slice(0, idx).filter(Boolean).length,
-        Math.floor(step / pat.length),
-        app.randomNoteQueue
-    );
+    const pass = Math.floor(step / pat.length);
+    const hitsPerPass = pat.filter(Boolean).length;
+    const hitInPass = pat.slice(0, idx).filter(Boolean).length;
+    const totalHitIndex = pass * hitsPerPass + hitInPass;
+
+    return resolvePlaybackEvents({
+        playMode: state.playMode,
+        noteAdvance: state.noteAdvance,
+        notes: activeNotes(),
+        hitIndex: totalHitIndex,
+        cycleIndex: pass,
+        randomQueue: app.randomNoteQueue,
+        maxWindowMs: dur
+    });
 };
+
+export const notesForStep = (idx, step) => eventsForStep(idx, step, stepDurationMs()).map(e => e.note);
 
 export const stepDurationMs = () => {
     const s = activeStepState();

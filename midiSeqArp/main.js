@@ -1,6 +1,5 @@
-import { app, setStatus } from "./js/state.js";
+import { app, setStatus, log, modes } from "./js/state.js";
 import { registerMetronomeDependencies, updateMetronomeNotes } from "./js/metronome.js";
-import { updateEuclideanPattern } from "./js/patterns.js";
 import { registerSchedulerDependencies } from "./js/scheduler.js";
 import { registerClockDependencies } from "./js/midi-clock.js";
 import { handleMIDIMessage, registerMessageDependencies } from "./js/midi-messages.js";
@@ -10,7 +9,7 @@ import { updateManualNotes, updateTransportStatus, updateTransportUI } from "./j
 import { bindModeEvents } from "./js/ui-mode-events.js";
 import { bindSetupEvents } from "./js/ui-setup-events.js";
 import { bindMidiEvents } from "./js/ui-midi-events.js";
-import { log } from "./js/state.js";
+import { renderPattern, updateEuclideanPattern } from "./js/patterns.js";
 
 registerMetronomeDependencies({ updateTransportStatus });
 registerSchedulerDependencies({ updateTransportUI, log });
@@ -24,9 +23,10 @@ bindSetupEvents();
 bindMidiEvents();
 bindFreehandEvents();
 
-updateMetronomeNotes();
+renderPattern(modes.advanced);
 updateEuclideanPattern(false);
 updateManualNotes(false);
+updateTransportUI();
 
 if (navigator.requestMIDIAccess) {
     navigator.requestMIDIAccess({ sysex: false })

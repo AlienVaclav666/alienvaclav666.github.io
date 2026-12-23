@@ -46,7 +46,7 @@ export function rollModifiers() {
 export const modes = {
     advanced: {
         grid: dom.sequenceGrid,
-        pattern: Array(16).fill(false),
+        pattern: Array.from({ length: 16 }, (_, i) => i % 4 === 0),
         modifiers: rollModifiers(),
         groupingEnabled: true,
         baseStepDuration: 0.25,
@@ -54,7 +54,8 @@ export const modes = {
         resetOnNewNote: true,
         humanizeMs: 10,
         ghostProb: 0,
-        playMode: "chord"
+        playMode: "ascend",
+        noteAdvance: "chord"
     },
     euclidean: {
         grid: dom.euclideanGrid,
@@ -66,12 +67,14 @@ export const modes = {
         resetOnNewNote: true,
         humanizeMs: 10,
         ghostProb: 0,
-        playMode: "chord"
+        playMode: "ascend",
+        noteAdvance: "chord"
     },
     freehand: {
         resetOnNewNote: true,
         quantize: 0,
-        playMode: "chord"
+        playMode: "ascend",
+        noteAdvance: "chord"
     }
 };
 
@@ -99,7 +102,7 @@ export const app = {
     externalStepCount: 0,
     lastClockTimestamp: null,
     clockIntervals: [],
-    metronomeOptions: { "count-in": true, record: true, play: false },
+    metronomeOptions: { "count-in": false, record: false, play: false },
     metronomeGain: 0.06,
     metronomeFreqs: [1318.51, 880], // E6 (accent), A5 (beat)
     metronomeOscillators: new Set(),

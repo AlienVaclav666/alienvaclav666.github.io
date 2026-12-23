@@ -1,6 +1,6 @@
 import { activeNotes, app, el, isManualNotesMode, modes } from "./state.js";
 import { freehandTestOscillators, playFreq, stopAudition } from "./audio.js";
-import { notesForPlayMode } from "./patterns.js";
+import { buildShuffledQueue, resolvePlaybackEvents } from "./patterns.js";
 
 let playbackTimer = null;
 
@@ -14,21 +14,12 @@ export function quantizeTime(time) {
     return time + q * (Math.round(time / grid) * grid - time);
 }
 
-function buildShuffledQueue(notes) {
-    const queue = notes.slice().sort((a, b) => a.number - b.number || a.channel - b.channel);
-    for (let i = queue.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [queue[i], queue[j]] = [queue[j], queue[i]];
-    }
-    return queue;
-}
-
 export function scheduleFreehandLoop(passStart = performance.now() + 10, passIndex = 0) {
     if (!app.freehandTestPlaybackActive || !app.freehandEvents.length) return;
 
     const notes = activeNotes();
     const randomQueue = buildShuffledQueue(notes);
-    const q = modes.freehand.quantize;
+    const { quantize: q, playMode, noteAdvance } = modes.freehand;
     const qEvents = app.freehandEvents.map(e => ({ ...e, time: quantizeTime(e.time) }));
     const tail = defaultTailMs();
     let loopDuration = Math.max(120, Math.max(app.freehandRecordingDuration, qEvents[qEvents.length - 1].time) + tail);
@@ -37,9 +28,19 @@ export function scheduleFreehandLoop(passStart = performance.now() + 10, passInd
     qEvents.forEach((event, idx) => {
         const nextTime = qEvents[idx + 1] ? qEvents[idx + 1].time : event.time + tail;
         const duration = Math.max(40, nextTime - event.time);
+        const totalHitIndex = passIndex * qEvents.length + idx;
+
         if (isManualNotesMode()) {
-            notesForPlayMode(modes.freehand.playMode, notes, idx, passIndex, randomQueue).forEach(n =>
-                playFreq(440 * Math.pow(2, (n.number - 69) / 12), passStart + event.time, duration * 0.85, freehandTestOscillators)
+            resolvePlaybackEvents({
+                playMode,
+                noteAdvance,
+                notes,
+                hitIndex: totalHitIndex,
+                cycleIndex: passIndex,
+                randomQueue,
+                maxWindowMs: duration
+            }).forEach(({ note, offsetMs = 0 }) =>
+                playFreq(440 * Math.pow(2, (note.number - 69) / 12), passStart + event.time + offsetMs, duration * 0.85, freehandTestOscillators)
             );
         } else {
             playFreq(261.63, passStart + event.time, duration * 0.85, freehandTestOscillators);

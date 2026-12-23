@@ -42,52 +42,55 @@
                     <div id="log" class="log-box" role="log" aria-live="off"></div>
                 </div>
             </div>
-            <div class="hr-text">text</div>
+            <div><br></div>
             <div class="card--setup">
-                <div class="grid setup-controls">
-                    <div>
-                        <span class="option-label">Tempo source</span>
-                        <div id="tempoSourceControl" class="segmented-control segmented-control--compact" role="group" aria-label="Tempo source">
-                            <button type="button" class="selected" data-source="manual" aria-pressed="true">Manual</button>
-                            <button type="button" data-source="midi" aria-pressed="false">MIDI clock</button>
+                    <div class="grid grid-2">
+                        <div>
+                            <span class="option-label">Tempo source</span>
+                            <div id="tempoSourceControl" class="segmented-control segmented-control--compact" role="group" aria-label="Tempo source">
+                                <button type="button" class="selected" data-source="manual" aria-pressed="true">Manual</button>
+                                <button type="button" data-source="midi" aria-pressed="false">MIDI clock</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="option-label" for="tempo">Tempo (BPM)</label>
+                            <div class="grid grid--2 flex-row--tight">
+                                <div class="number-entry">
+                                    <button id="decreaseTempoButton" class="number-adjust-button" type="button" data-adjust-target="tempo" data-adjust-dir="-1" aria-label="Decrease tempo">-</button>
+                                    <button id="increaseTempoButton" class="number-adjust-button" type="button" data-adjust-target="tempo" data-adjust-dir="1" aria-label="Increase tempo">+</button>
+                                    <input id="tempo" type="number" min="20" max="300" step="0.1" value="120">
+                                </div>
+                                <div>
+                                    <button id="tapTempoButton" class="control-full-width touch-fast" type="button">Tap</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div>
-                        <label class="option-label" for="tempo">Tempo (BPM)</label>
-                        <div class="grid grid--2 flex-row--tight" >
-                            <div class="number-entry">
-                                <button id="decreaseTempoButton" class="number-adjust-button" type="button" data-adjust-target="tempo" data-adjust-dir="-1" aria-label="Decrease tempo">-</button>
-                                <button id="increaseTempoButton" class="number-adjust-button" type="button" data-adjust-target="tempo" data-adjust-dir="1" aria-label="Increase tempo">+</button>
-                                <input id="tempo" type="number" min="20" max="300" step="0.1" value="120">
+                    <div class="grid grid-2">
+                        <div>
+                            <span class="option-label">Metronome</span>
+                            <div id="metronomeControl" class="segmented-control segmented-control--compact" role="group" aria-label="Metronome">
+                                <button type="button" class="selected" data-metronome-option="count-in" aria-pressed="false">Count-in</button>
+                                <button type="button" class="selected" data-metronome-option="record" aria-pressed="false">Record</button>
+                                <button type="button" class="selected" data-metronome-option="play" aria-pressed="false">Play</button>
+                            </div>
+                        </div>
+                        <div class="grid grid--2--73">
+                            <div>
+                                <span class="option-label">Metronome volume</span>
+                                <div id="metronomeVolumeControl" class="segmented-control segmented-control--compact" role="group" aria-label="Metronome volume">
+                                    <button type="button" class="selected" data-metronome-gain="0.06" aria-pressed="true">Low</button>
+                                    <button type="button" class="selected" data-metronome-gain="0.18" aria-pressed="false">High</button>
+                                </div>
                             </div>
                             <div>
-                                <button id="tapTempoButton" class="control-full-width touch-fast" type="button">Tap</button>
+                                <label class="option-label" for="metronomeNotes">Tones</label>
+                                <input id="metronomeNotes" type="text" value="E6, A5" placeholder="e.g. E6, A5" aria-label="Metronome tone">
+                                <p id="metronomeNotesFeedback" class="notes-feedback" role="alert" hidden></p>
                             </div>
                         </div>
                     </div>
-                    <div>
-                        <span class="option-label">Metronome</span>
-                        <div id="metronomeControl" class="segmented-control segmented-control--compact" role="group" aria-label="Metronome">
-                            <button type="button" class="selected" data-metronome-option="count-in" aria-pressed="true">Count-in</button>
-                            <button type="button" class="selected" data-metronome-option="record" aria-pressed="true">Record</button>
-                            <button type="button" class="selected" data-metronome-option="play" aria-pressed="false">Play</button>
-                        </div>
-                    </div>
-                    <div class="grid grid--2--73">
-                        <div>
-                            <span class="option-label">Metronome volume</span>
-                            <div id="metronomeVolumeControl" class="segmented-control segmented-control--compact" role="group" aria-label="Metronome volume">
-                                <button type="button" class="selected" data-metronome-gain="0.06" aria-pressed="true">Low</button>
-                                <button type="button" data-metronome-gain="0.18" aria-pressed="false">High</button>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="option-label" for="metronomeNotes">Tones</label>
-                            <input id="metronomeNotes" type="text" value="E6, A5" placeholder="e.g. E6, A5" aria-label="Metronome tone">
-                            <p id="metronomeNotesFeedback" class="notes-feedback" role="alert" hidden></p>
-                        </div>
-                    </div>
-                </div>
+                
             </div>
         </details>
 
@@ -103,16 +106,23 @@
 
             <!-- FREEHAND PANEL -->
             <div id="freehand-panel" class="mode-panel freehand-panel panel-stack" data-mode="freehand" role="tabpanel" aria-labelledby="tab-freehand" hidden>
-                
                 <div class="grid grid--auto">
                     <div>
                         <label class="option-label" for="freehandPlayMode">Play mode</label>
                         <select id="freehandPlayMode" data-select="playMode">
-                            <option value="chord">Chord</option>
-                            <option value="ascend">Ascend</option>
+                            <option value="ascend" selected>Ascend</option>
                             <option value="descend">Descend</option>
                             <option value="random-mono1">Mono Sequence</option>
                             <option value="random-mono3">Random Mono</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="option-label" for="freehandNoteAdvance">Note advance</label>
+                        <select id="freehandNoteAdvance" data-select="noteAdvance">
+                            <option value="chord" selected>Chord (All at once)</option>
+                            <option value="strum">Strum (1/16)</option>
+                            <option value="hit">Every hit</option>
+                            <option value="cycle">Every cycle</option>
                         </select>
                     </div>
                     <div>
@@ -123,7 +133,7 @@
                             <button type="button" data-value="1" aria-pressed="false">High</button>
                         </div>
                     </div>
-                </div>                
+                </div>              
 
                 <div class="grid grid--4 grid--end">
                     <div class="option-stack">
@@ -161,17 +171,26 @@
                     </div>
                 </div>
             </div>
-            <!-- STEP (ADVANCED) PANEL -->
+
+            <!-- STEP PANEL -->
             <div id="advanced-panel" class="mode-panel advanced-panel panel-stack" data-mode="advanced" role="tabpanel" aria-labelledby="tab-advanced">
                 <div class="grid grid--auto">
                     <div>
-                        <label class="option-label" for="stepPlayMode">Play mode</label>
-                        <select id="stepPlayMode" data-select="playMode">
-                            <option value="chord">Chord</option>
-                            <option value="ascend">Ascend</option>
+                        <label class="option-label" for="freehandPlayMode">Play mode</label>
+                        <select id="freehandPlayMode" data-select="playMode">
+                            <option value="ascend" selected>Ascend</option>
                             <option value="descend">Descend</option>
                             <option value="random-mono1">Mono Sequence</option>
                             <option value="random-mono3">Random Mono</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="option-label" for="freehandNoteAdvance">Note advance</label>
+                        <select id="freehandNoteAdvance" data-select="noteAdvance">
+                            <option value="chord" selected>Chord (All at once)</option>
+                            <option value="strum">Strum (1/16)</option>
+                            <option value="hit">Every hit</option>
+                            <option value="cycle">Every cycle</option>
                         </select>
                     </div>
 
@@ -244,13 +263,21 @@
             <div id="euclidean-panel" class="mode-panel euclidean-panel panel-stack" data-mode="euclidean" role="tabpanel" aria-labelledby="tab-euclidean" hidden>
                 <div class="grid grid--auto">
                     <div>
-                        <label class="option-label" for="euclideanPlayMode">Play mode</label>
-                        <select id="euclideanPlayMode" data-select="playMode">
-                            <option value="chord">Chord</option>
-                            <option value="ascend">Ascend</option>
+                        <label class="option-label" for="freehandPlayMode">Play mode</label>
+                        <select id="freehandPlayMode" data-select="playMode">
+                            <option value="ascend" selected>Ascend</option>
                             <option value="descend">Descend</option>
                             <option value="random-mono1">Mono Sequence</option>
                             <option value="random-mono3">Random Mono</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="option-label" for="freehandNoteAdvance">Note advance</label>
+                        <select id="freehandNoteAdvance" data-select="noteAdvance">
+                            <option value="chord" selected>Chord (All at once)</option>
+                            <option value="strum">Strum (1/16)</option>
+                            <option value="hit">Every hit</option>
+                            <option value="cycle">Every cycle</option>
                         </select>
                     </div>
 
@@ -328,20 +355,19 @@
             <!-- TEST SECTION -->
             <div class="test-section">
                 <h3 class="sequence-section-title">Test</h3>
-                <div class="flex-row flex-row--center">
+                <div class="grid grid--3">
                     <button id="testPlaybackButton" class="btn-playback flex-fit" type="button" aria-pressed="false">Play</button>
-
                     <div id="manualNotesPanel" class="notes-source-panel flex-grow">
                         <input id="manualNotes" type="text" value="C4, E4, G4, B4" placeholder="e.g. C4, E4, G4, B4" aria-label="Manual notes">
                     </div>
-
                     <div id="midiNotesPanel" class="notes-source-panel flex-grow" hidden>
                         <p id="selectedMidiDevice">Listening to: MIDI input</p>
                         <input id="midiNotesDisplay" type="text" readonly placeholder="Held MIDI notes" aria-label="Held MIDI notes">
                     </div>
+                    <p id="manualNotesFeedback" class="notes-feedback" role="alert" hidden></p>
+                    <p id="transportState" class="sync-status" role="status">Waiting for a held note</p>
                 </div>
-                <p id="manualNotesFeedback" class="notes-feedback" role="alert" hidden></p>
-                <p id="transportState" class="sync-status" role="status">Waiting for a held note</p>
+                
             </div>
         </section>
 
@@ -372,8 +398,9 @@
                 <div class="instructions-group">
                     <h3>Arpeggiator and modes</h3>
                     <ul>
-                        <li>Each mode (Freehand, Step, and Euclidean) stores its own independent Play mode, Key Sync, and timing/groove settings.</li>
-                        <li>Play modes: Chord plays all notes on each active step; Ascend and Descend cycle through notes by pitch; Mono Sequence shuffles notes and uses one per sequence pass; Random Mono chooses a note randomly on each active step.</li>
+                        <li>Each mode (Freehand, Step, and Euclidean) stores its own independent Play mode, Note advance, Key Sync, and timing/groove settings.</li>
+                        <li>Play modes set the note order: Ascend and Descend order notes by pitch; Mono Sequence shuffles held notes into a repeating queue; Random Mono chooses a note at random.</li>
+                        <li>Note advance controls when notes step forward: Chord plays all notes simultaneously; Strum spreads all notes across a single 1/16 duration in Play mode order; Every hit advances on each active step; Every cycle advances once per full sequence loop.</li>
                         <li>Key Sync restarts the pattern on a new MIDI note; in Freehand, it restarts the Test sequence.</li>
                         <li>Humanization adds a random timing offset (±10, ±20, or ±40 ms) to Step and Euclidean hits. Ghost notes add a softer repeat of the hit one 1/16 note before or after it, only where that spot is not taken by another active step. Use the ↻ button to re-roll the variation for the active mode.</li>
                     </ul>
@@ -401,7 +428,7 @@
                     <h3>Euclidean</h3>
                     <ul>
                         <li>Set Steps (1–64) and Pulses (hits distributed evenly across steps) to generate a rhythmic pattern automatically.</li>
-                        <li>Step length, Triplets, Key Sync, Play mode, Humanization, and Ghost notes work independently from Step mode.</li>
+                        <li>Step length, Triplets, Key Sync, Play mode, Note advance, Humanization, and Ghost notes work independently from Step mode.</li>
                     </ul>
                 </div>
 

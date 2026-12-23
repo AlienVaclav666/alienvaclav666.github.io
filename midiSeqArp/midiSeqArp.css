@@ -74,6 +74,7 @@ p {
     margin-top: var(--control-row-gap);
     color: var(--color-text-muted);
     font-size: 0.85em;
+    /*<div class="hr-text">text</div>*/
 }
 
 .hr-text::before,
@@ -87,6 +88,7 @@ p {
 .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
     align-items: start;
     gap: 15px;
     margin-bottom: 20px;
@@ -142,7 +144,7 @@ p {
 }
 
 .grid--auto {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
     align-items: end;
     gap: var(--control-row-gap) var(--control-group-gap);
 }
@@ -152,7 +154,11 @@ p {
 }
 
 .grid--2--73 {
-    grid-template-columns: minmax(0, 0.7fr) minmax(0, 0.3fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 0.3fr));
 }
 
 .grid--4 {
@@ -461,10 +467,15 @@ button:disabled {
     border-color: var(--color-mode-euclidean);
 }
 
-/* ===== Tempo and arpeggiator options ===== */
+/* ===== Tempo, metronome, and arpeggiator options ===== */
 #tempo {
     padding-inline: 1px;
     font-size: 0.875rem;
+}
+
+#metronomeNotes {
+    width: 95px;
+    text-align: center;
 }
 
 .arpeggiator-option>button {
@@ -830,6 +841,11 @@ details[open]>.card-toggle::after {
     h1 {
         font-size: 1.5rem;
         margin-bottom: 24px;
+    }
+    
+    button {
+        font-size: 0.85rem;
+        padding-inline: 8px;
     }
 
     .layout {
