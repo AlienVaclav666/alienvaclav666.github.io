@@ -54,15 +54,16 @@
                     </div>
                     <div>
                         <label class="option-label" for="tempo">Tempo (BPM)</label>
-                        <div class="number-entry">
-                            <button id="decreaseTempoButton" class="number-adjust-button" type="button" data-adjust-target="tempo" data-adjust-dir="-1" aria-label="Decrease tempo">-</button>
-                            <input id="tempo" type="number" min="20" max="300" step="0.1" value="120">
-                            <button id="increaseTempoButton" class="number-adjust-button" type="button" data-adjust-target="tempo" data-adjust-dir="1" aria-label="Increase tempo">+</button>
+                        <div class="grid grid--2 flex-row--tight" >
+                            <div class="number-entry">
+                                <button id="decreaseTempoButton" class="number-adjust-button" type="button" data-adjust-target="tempo" data-adjust-dir="-1" aria-label="Decrease tempo">-</button>
+                                <button id="increaseTempoButton" class="number-adjust-button" type="button" data-adjust-target="tempo" data-adjust-dir="1" aria-label="Increase tempo">+</button>
+                                <input id="tempo" type="number" min="20" max="300" step="0.1" value="120">
+                            </div>
+                            <div>
+                                <button id="tapTempoButton" class="control-full-width touch-fast" type="button">Tap</button>
+                            </div>
                         </div>
-                    </div>
-                    <div>
-                        <span class="option-label">Tap tempo</span>
-                        <button id="tapTempoButton" class="control-full-width touch-fast" type="button">Tap</button>
                     </div>
                     <div>
                         <span class="option-label">Metronome</span>
@@ -72,7 +73,7 @@
                             <button type="button" class="selected" data-metronome-option="play" aria-pressed="false">Play</button>
                         </div>
                     </div>
-                    <div class="grid grid--2">
+                    <div class="grid grid--2--73">
                         <div>
                             <span class="option-label">Metronome volume</span>
                             <div id="metronomeVolumeControl" class="segmented-control segmented-control--compact" role="group" aria-label="Metronome volume">

@@ -148,15 +148,11 @@ p {
 }
 
 .grid--2 {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 90px);
-}
-
-.grid--2--55 {
-    grid-template-columns: 50% 50%;
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 0.5fr);
 }
 
 .grid--2--73 {
-    grid-template-columns: 70% 30%;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 0.3fr);
 }
 
 .grid--4 {
