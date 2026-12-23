@@ -22,11 +22,11 @@
     --color-mode-advanced: #87664a;
     --color-mode-freehand: #687d68;
     --color-mode-euclidean: #557385;
-    --control-height: 36px;
-    --control-row-gap: 24px;
-    --control-group-gap: 16px;
-    --label-control-gap: 4px;
-    --segmented-button-padding-inline: 8px;
+    --control-height: 44px;
+    --control-row-gap: 20px;
+    --control-group-gap: 14px;
+    --label-control-gap: 8px;
+    --segmented-button-padding-inline: 4px;
 }
 
 * {
@@ -38,9 +38,11 @@
 }
 
 body {
+    margin: 12px;
     background-color: hsl(210, 30%, clamp(1%, calc(100% * (30vw / 1900px)), 100%));
     color: var(--color-text-primary);
     font-family: Consolas, Arial, monospace !important;
+    font-size: 0.9375rem;
 }
 
 h1,
@@ -51,7 +53,8 @@ h3 {
 }
 
 h1 {
-    margin-bottom: 40px;
+    font-size: 1.5rem;
+    margin-bottom: 24px;
 }
 
 h2 {
@@ -64,7 +67,9 @@ p {
 }
 
 .page-header {
-    margin-bottom: 20px;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto 20px;
 }
 
 .hr-text {
@@ -74,7 +79,6 @@ p {
     margin-top: var(--control-row-gap);
     color: var(--color-text-muted);
     font-size: 0.85em;
-    /*<div class="hr-text">text</div>*/
 }
 
 .hr-text::before,
@@ -84,33 +88,33 @@ p {
     border-top: 1px dashed var(--color-border);
 }
 
-/* ===== Page layout and cards ===== */
+/* ===== Page layout and cards (Mobile base: ~400px) ===== */
 .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     align-items: start;
-    gap: 15px;
+    gap: 12px;
     margin-bottom: 20px;
 }
 
 .card {
     width: 100%;
-    max-width: 1000px;
+    max-width: 100%;
     min-width: 0;
-    margin: 0;
-    padding: 24px;
+    margin: 0 auto;
+    padding: 16px;
     background-color: hsl(0, 0%, clamp(1%, calc(100% * (50vw / 1900px)), 15%));
     border-radius: 8px;
     box-shadow: 0 4px 6px var(--color-shadow);
 }
 
 .card--standalone {
-    margin-top: 20px;
+    margin-top: 16px;
 }
 
 .card--mode {
-    padding: 20px;
+    padding: 14px;
 }
 
 .card-title {
@@ -144,13 +148,13 @@ p {
 }
 
 .grid--auto {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
     align-items: end;
     gap: var(--control-row-gap) var(--control-group-gap);
 }
 
 .grid--2 {
-    grid-template-columns: minmax(0, 0.5fr) minmax(0, 0.5fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .grid--2--73 {
@@ -162,7 +166,7 @@ p {
 }
 
 .grid--4 {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .grid--end {
@@ -268,7 +272,8 @@ button {
     align-items: center;
     justify-content: center;
     min-height: var(--control-height);
-    padding: 0 16px;
+    padding: 0 8px;
+    font-size: 0.78rem;
     line-height: 1.2;
     background: var(--color-background-control);
     cursor: pointer;
@@ -306,7 +311,7 @@ button:disabled {
     height: 100%;
     min-height: 0;
     min-width: 0;
-    padding: 0 8px;
+    padding: 0 6px;
     border-color: var(--color-transparent);
     background: var(--color-transparent);
 }
@@ -341,7 +346,7 @@ button:disabled {
 .number-adjust-button {
     width: 100%;
     min-width: 0;
-    padding: 0 6px;
+    padding: 0 4px;
 }
 
 .icon-action-button {
@@ -354,25 +359,22 @@ button:disabled {
 /* ===== Setup card, MIDI connection, and activity log ===== */
 .card--setup {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: 12px var(--control-group-gap);
 }
 
 .setup-controls {
     grid-column: 1 / -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
 }
 
-.card--setup>.status-box {
+.card--setup>.status-box,
+.card--setup>.midi-connection-controls,
+.midi-activity-panel {
     grid-column: 1;
-    grid-row: 1;
-}
-
-.card--setup>.midi-connection-controls {
-    grid-column: 1;
-    grid-row: 2;
+    grid-row: auto;
 }
 
 .status-box {
@@ -394,8 +396,6 @@ button:disabled {
 }
 
 .midi-activity-panel {
-    grid-column: 2;
-    grid-row: 1 / span 2;
     min-width: 0;
 }
 
@@ -429,12 +429,13 @@ button:disabled {
 
 .mode-tab {
     --mode-accent: var(--color-mode-advanced);
+    padding: 0 6px;
     border-color: color-mix(in srgb, var(--mode-accent) 50%, var(--color-background-card));
     border-bottom-width: 1px;
     border-radius: 6px 6px 0 0;
     background: color-mix(in srgb, var(--mode-accent) 8%, var(--color-background-card));
     color: var(--color-text-muted);
-    font-size: 1rem;
+    font-size: 0.85rem;
     font-weight: bold;
 }
 
@@ -453,7 +454,7 @@ button:disabled {
 }
 
 .mode-panel {
-    padding: 16px;
+    padding: 12px;
     border: 1px solid var(--color-mode-advanced);
     border-radius: 0 0 8px 8px;
 }
@@ -493,7 +494,7 @@ button:disabled {
 }
 
 .btn-playback {
-    min-width: 120px;
+    min-width: 96px;
     border-color: var(--color-success);
     background: var(--color-background-success);
 }
@@ -674,7 +675,7 @@ button:disabled {
 .sequence-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 12px;
+    gap: 12px 8px;
 }
 
 .sequence-grid.ungrouped {
@@ -685,7 +686,7 @@ button:disabled {
 .step-group {
     display: flex;
     min-width: 0;
-    gap: 4px;
+    gap: 2px;
 }
 
 .step-group.filler {
@@ -824,82 +825,100 @@ details[open]>.card-toggle::after {
     font-size: 0.9em;
 }
 
-/* ===== Responsive adjustments ===== */
-@media (max-width: 560px) {
+/* ===== 2. TABLET BREAKPOINT (target ~800px: 601px - 1024px) ===== */
+@media (min-width: 601px) {
     :root {
-        --control-height: 44px;
-        --control-row-gap: 20px;
-        --control-group-gap: 14px;
-        --label-control-gap: 8px;
+        --control-height: 36px;
+        --control-row-gap: 24px;
+        --control-group-gap: 16px;
+        --label-control-gap: 4px;
     }
 
     body {
-        margin: 12px;
-        font-size: 0.9375rem;
+        margin: 16px;
+        font-size: 1rem;
     }
 
     h1 {
-        font-size: 1.5rem;
-        margin-bottom: 24px;
+        font-size: 1.85rem;
+        margin-bottom: 0;
     }
-    
-    button {
-        font-size: 0.85rem;
-        padding-inline: 8px;
+
+    .page-header,
+    .card {
+        max-width: 800px;
+    }
+
+    .page-header {
+        margin-bottom: 20px;
     }
 
     .layout {
-        gap: 12px;
+        gap: 18px;
+        margin-bottom: 20px;
     }
 
+    .card {
+        padding: 24px;
+    }
+
+    .card--mode {
+        padding: 20px;
+    }
+
+    .card--standalone {
+        margin-top: 20px;
+    }
+
+    button {
+        padding: 0 14px;
+        font-size: 0.95rem;
+    }
+
+    .segmented-control button {
+        padding: 0 8px;
+    }
+
+    .number-adjust-button {
+        padding: 0 6px;
+    }
+
+    .mode-tab {
+        padding: 0 12px;
+        font-size: 1rem;
+    }
+
+    .mode-panel {
+        padding: 18px;
+    }
+
+    .grid--auto,
     .grid--4 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .card--mode {
-        padding: 14px;
-    }
-
-    .mode-panel {
-        padding: 12px;
-    }
-
     .card--setup {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .card--setup>.status-box,
-    .card--setup>.midi-connection-controls,
-    .setup-controls,
-    .midi-activity-panel {
-        grid-column: 1;
-        grid-row: auto;
-    }
-
-    .mode-tab {
-        font-size: 0.85rem;
-        padding: 0 6px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px var(--control-group-gap);
     }
 
     .setup-controls {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .sequence-grid {
-        gap: 12px 8px;
+    .card--setup>.status-box {
+        grid-column: 1;
+        grid-row: 1;
     }
 
-    .step-group {
-        gap: 2px;
+    .card--setup>.midi-connection-controls {
+        grid-column: 1;
+        grid-row: 2;
     }
 
-    [data-setting="baseStepDuration"] button {
-        padding-inline: 4px;
-    }
-}
-
-@media (min-width: 561px) {
     .midi-activity-panel {
+        grid-column: 2;
+        grid-row: 1 / span 2;
         display: flex;
         flex-direction: column;
         align-self: stretch;
@@ -908,9 +927,22 @@ details[open]>.card-toggle::after {
     .midi-activity-panel .log-box {
         flex: 1;
     }
+
+    .btn-playback {
+        min-width: 140px;
+    }
+
+    .sequence-grid {
+        gap: 16px 12px;
+    }
+
+    .step-group {
+        gap: 4px;
+    }
 }
 
-@media (min-width: 900px) {
+/* ===== 3. DESKTOP BREAKPOINT (target ~1200px: >= 1025px) ===== */
+@media (min-width: 1025px) {
     :root {
         --control-height: 38px;
         --control-row-gap: 28px;
@@ -918,13 +950,13 @@ details[open]>.card-toggle::after {
         --label-control-gap: 6px;
     }
 
-    .page-header {
-        max-width: 1080px;
-        margin: 0 auto 24px;
+    .page-header,
+    .card {
+        max-width: 1200px;
     }
 
-    .page-header h1 {
-        margin-bottom: 0;
+    .page-header {
+        margin-bottom: 24px;
     }
 
     .layout {
@@ -933,9 +965,24 @@ details[open]>.card-toggle::after {
     }
 
     .card {
-        max-width: 1080px;
-        padding: 28px 32px;
+        padding: 32px 36px;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card--standalone {
+        margin-top: 24px;
+    }
+
+    .grid--auto {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    }
+
+    .grid--4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .card-title {
+        margin-bottom: 28px;
     }
 
     select,
@@ -954,22 +1001,15 @@ details[open]>.card-toggle::after {
         font-variant-numeric: tabular-nums;
     }
 
-    .card--standalone {
-        margin-top: 24px;
-    }
-
-    .card--setup {
-        gap: 16px var(--control-group-gap);
-    }
-
-    .card-title {
-        margin-bottom: 28px;
-    }
-
     .option-label,
     .sequence-section-title {
         font-size: 0.9rem;
         color: #c2c2c2;
+    }
+
+    .setup-controls {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
     }
 
     .mode-panel {
@@ -1016,42 +1056,5 @@ details[open]>.card-toggle::after {
     .instructions-note {
         grid-column: 1 / -1;
         margin-top: 4px;
-    }
-}
-
-@media (min-width: 1080px) {
-    .setup-controls {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 20px;
-    }
-}
-
-@media (min-width: 1200px) {
-    :root {
-        --control-row-gap: 32px;
-        --control-group-gap: 26px;
-    }
-
-    .page-header {
-        max-width: 1120px;
-        margin-bottom: 28px;
-    }
-
-    .layout {
-        gap: 28px;
-        margin-bottom: 28px;
-    }
-
-    .card {
-        max-width: 1120px;
-        padding: 32px 36px;
-    }
-
-    .card--standalone {
-        margin-top: 28px;
-    }
-
-    .mode-panel {
-        padding: 28px;
     }
 }

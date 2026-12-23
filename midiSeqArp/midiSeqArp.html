@@ -133,6 +133,18 @@
                             <button type="button" data-value="1" aria-pressed="false">High</button>
                         </div>
                     </div>
+                    <div>
+                        <span class="option-label">Ghost notes</span>
+                        <div class="flex-row flex-row--nowrap flex-row--center flex-row--tight">
+                            <div class="segmented-control segmented-control--compact flex-grow" data-setting="ghostProb" role="group" aria-label="Ghost notes">
+                                <button type="button" class="selected" data-value="0" aria-pressed="true">Off</button>
+                                <button type="button" data-value="0.25" aria-pressed="false">25%</button>
+                                <button type="button" data-value="0.5" aria-pressed="false">50%</button>
+                            </div>
+                            <button type="button" class="icon-action-button flex-fit" data-action="recalcModifiers" title="Recalculate ghost notes" aria-label="Recalculate modifiers">↻</button>
+                        </div>
+                    </div>
+
                 </div>              
 
                 <div class="grid grid--4 grid--end">
@@ -407,20 +419,21 @@
                 </div>
 
                 <div class="instructions-group">
-                    <h3>Step and Test</h3>
-                    <ul>
-                        <li>Set Number of steps from 1 to 64 with the field or -/+ buttons, and choose a Step length of 1/4, 1/8, or 1/16. Triplets enables triplet timing.</li>
-                        <li>Click a step to toggle it between active and rest. Clear turns all steps off. Group toggles visual groups of four steps, or three with Triplets enabled.</li>
-                        <li>Play starts or stops an audition through browser audio. With no MIDI input selected, it uses the entered notes and Play mode; with a MIDI input selected, it plays a C4 test tone.</li>
-                    </ul>
-                </div>
-
-                <div class="instructions-group">
                     <h3>Freehand</h3>
                     <ul>
                         <li>Press R or Record to arm (after an optional 4-beat Count-in), then use Tap, Space, or a MIDI note to record an event. Press R or Stop to finish; drag timeline markers (or use Left/Right arrows, with Shift for larger steps) to fine-tune timing, and use - / + next to the timeline to delete or duplicate the last step.</li>
                         <li>Quantize adjusts the recorded steps on playback only: Low moves each step halfway to the nearest 1/16 grid line at the current tempo, High snaps it, and Off plays the recording as is.</li>
+                        <li>Ghost notes work independently from Step and Euclidean modes, adding softer 1/16 repeats around recorded events where space is available; click ↻ to re-roll the variation.</li>
                         <li>Test sequence auditions the recorded rhythm through browser audio using your entered notes and Freehand Play mode (or C4 when a MIDI input is active).</li>
+                    </ul>
+                </div>
+
+                <div class="instructions-group">
+                    <h3>Step</h3>
+                    <ul>
+                        <li>Set Number of steps from 1 to 64 with the field or -/+ buttons, and choose a Step length of 1/4, 1/8, or 1/16. Triplets enables triplet timing.</li>
+                        <li>Click a step to toggle it between active and rest. Clear turns all steps off. Group toggles visual groups of four steps, or three with Triplets enabled.</li>
+                        <li>Play starts or stops an audition through browser audio. With no MIDI input selected, it uses the entered notes and Play mode; with a MIDI input selected, it plays a C4 test tone.</li>
                     </ul>
                 </div>
 

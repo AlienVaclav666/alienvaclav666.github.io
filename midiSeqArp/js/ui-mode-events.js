@@ -21,6 +21,7 @@ export function bindModeEvents() {
             const key = segBtn.closest("[data-setting]").dataset.setting;
             state[key] = Number(segBtn.dataset.value);
             updateTransportUI();
+            if (key === "ghostProb" && isFreehandPlaying()) restartFreehandTestPlayback();
             if (key === "baseStepDuration") triggerTransportReset();
             if (key === "quantize" && isFreehandPlaying()) restartFreehandTestPlayback();
             return;
@@ -39,6 +40,7 @@ export function bindModeEvents() {
         if (e.target.closest("[data-action='recalcModifiers']")) {
             state.modifiers = rollModifiers();
             log(`Modifiers recalculated for ${modeKey}.`);
+            if (modeKey === "freehand" && isFreehandPlaying()) restartFreehandTestPlayback();
         }
     });
 

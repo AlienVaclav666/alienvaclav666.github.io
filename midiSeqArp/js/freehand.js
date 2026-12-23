@@ -53,7 +53,6 @@ function startFreehandRecordingNow() {
 }
 
 export async function toggleFreehandRecording() {
-    if (!app.testPlaybackActive) return;
     if (app.freehandTestPlaybackPending || app.freehandRecordingPending) return;
     if (app.countInActive && app.countInTarget === "record") {
         cancelCountIn(false);
@@ -105,7 +104,6 @@ export const recordFreehandEvent = src => {
 };
 
 export function stopFreehandTestPlayback() {
-    if (!app.testPlaybackActive) return;
     if (app.countInActive && app.countInTarget === "freehand-test") cancelCountIn(false);
     stopFreehandPlaybackEngine();
     updateFreehandRecorderUI();

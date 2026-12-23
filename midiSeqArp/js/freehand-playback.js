@@ -14,24 +14,51 @@ export function quantizeTime(time) {
     return time + q * (Math.round(time / grid) * grid - time);
 }
 
+function isFreehandSlotFree(qEvents, idx, startMs, endMs, loopDuration) {
+    for (let i = 0; i < qEvents.length; i++) {
+        if (i === idx) continue;
+        const evTime = qEvents[i].time;
+        const nextEvTime = qEvents[i + 1] ? qEvents[i + 1].time : evTime + defaultTailMs();
+        const evEnd = evTime + Math.max(40, nextEvTime - evTime) * 0.85;
+
+        for (const offset of [-loopDuration, 0, loopDuration]) {
+            if (startMs < evEnd + offset && endMs > evTime + offset) return false;
+        }
+    }
+    return true;
+}
+
 export function scheduleFreehandLoop(passStart = performance.now() + 10, passIndex = 0) {
     if (!app.freehandTestPlaybackActive || !app.freehandEvents.length) return;
 
     const notes = activeNotes();
     const randomQueue = buildShuffledQueue(notes);
-    const { quantize: q, playMode, noteAdvance } = modes.freehand;
+    const { quantize: q, playMode, noteAdvance, ghostProb, modifiers } = modes.freehand;
     const qEvents = app.freehandEvents.map(e => ({ ...e, time: quantizeTime(e.time) }));
     const tail = defaultTailMs();
+    const g = gridMs();
     let loopDuration = Math.max(120, Math.max(app.freehandRecordingDuration, qEvents[qEvents.length - 1].time) + tail);
-    if (q) loopDuration = Math.ceil(loopDuration / gridMs() - 1e-6) * gridMs();
+    if (q) loopDuration = Math.ceil(loopDuration / g - 1e-6) * g;
+
+    const emitNotes = (noteEvents, timeMs, gateMs, gainScale = 1) => {
+        const gain = 0.16 * gainScale;
+        if (isManualNotesMode()) {
+            noteEvents.forEach(({ note, offsetMs = 0 }) =>
+                playFreq(440 * Math.pow(2, (note.number - 69) / 12), timeMs + offsetMs, gateMs, freehandTestOscillators, gain)
+            );
+        } else {
+            playFreq(261.63, timeMs, gateMs, freehandTestOscillators, gain);
+        }
+    };
 
     qEvents.forEach((event, idx) => {
         const nextTime = qEvents[idx + 1] ? qEvents[idx + 1].time : event.time + tail;
         const duration = Math.max(40, nextTime - event.time);
         const totalHitIndex = passIndex * qEvents.length + idx;
+        const hitTime = passStart + event.time;
 
-        if (isManualNotesMode()) {
-            resolvePlaybackEvents({
+        const noteEvents = isManualNotesMode()
+            ? resolvePlaybackEvents({
                 playMode,
                 noteAdvance,
                 notes,
@@ -39,11 +66,37 @@ export function scheduleFreehandLoop(passStart = performance.now() + 10, passInd
                 cycleIndex: passIndex,
                 randomQueue,
                 maxWindowMs: duration
-            }).forEach(({ note, offsetMs = 0 }) =>
-                playFreq(440 * Math.pow(2, (note.number - 69) / 12), passStart + event.time + offsetMs, duration * 0.85, freehandTestOscillators)
-            );
+            })
+            : [];
+
+        const mod = modifiers[idx % modifiers.length];
+        const hasGhost = ghostProb > 0 && mod && mod.ghost < ghostProb;
+
+        if (!hasGhost) {
+            emitNotes(noteEvents, hitTime, duration * 0.85, 1);
+            return;
+        }
+
+        const ghostGate = Math.min(g * 0.75, duration * 0.45);
+        const beforeAbsTime = hitTime - g;
+        const slotFree = {
+            before: beforeAbsTime >= performance.now() + 4 && isFreehandSlotFree(qEvents, idx, event.time - g, event.time - g + ghostGate, loopDuration),
+            after: isFreehandSlotFree(qEvents, idx, event.time + g, event.time + g + ghostGate, loopDuration)
+        };
+        const side = (mod.before < 0.5 ? ["before", "after"] : ["after", "before"]).find(s => slotFree[s]);
+
+        if (!side) {
+            emitNotes(noteEvents, hitTime, duration * 0.85, 1);
+            return;
+        }
+
+        const ghostEvents = noteEvents.length ? [{ note: noteEvents[0].note, offsetMs: 0 }] : [];
+        if (side === "before") {
+            emitNotes(noteEvents, hitTime, duration * 0.85, 1);
+            emitNotes(ghostEvents, beforeAbsTime, ghostGate, 0.55);
         } else {
-            playFreq(261.63, passStart + event.time, duration * 0.85, freehandTestOscillators);
+            emitNotes(noteEvents, hitTime, Math.min(duration * 0.85, g * 0.76), 1);
+            emitNotes(ghostEvents, hitTime + g, ghostGate, 0.55);
         }
     });
 

@@ -71,11 +71,13 @@ export const modes = {
         noteAdvance: "chord"
     },
     freehand: {
-        resetOnNewNote: true,
-        quantize: 0,
-        playMode: "ascend",
-        noteAdvance: "chord"
-    }
+    resetOnNewNote: true,
+    quantize: 0,
+    playMode: "ascend",
+    noteAdvance: "hit",
+    ghostProb: 0,
+    modifiers: rollModifiers()
+}
 };
 
 export const app = {
